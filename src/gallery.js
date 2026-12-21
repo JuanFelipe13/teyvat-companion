@@ -35,8 +35,8 @@ export function findGallery(lines) {
   if (rows.length < 2 || !cols.every((c) => onGrid(c - cols[0], pitch)) || !rows.every((r) => onGrid(r - rows[0], rowPitch))) return null;
   const cells = [], nx = Math.round((cols.at(-1) - cols[0]) / pitch), ny = Math.round((rows.at(-1) - rows[0]) / rowPitch);
   // Una fila y una columna de más por cada lado: los retratos cortados no muestran su nombre
-  for (let r = -1; r <= ny + 1; r++) for (let c = -1; c <= nx + 1; c++) cells.push({ x: cols[0] + c * pitch - 66.5 * u, y: rows[0] + r * rowPitch - 148 * u, size: 133 * u });
-  return { ids: [...new Set(names.map((n) => n.id))], cells, step: 4 * u };
+  for (let r = -1; r <= ny + 1; r++) for (let c = -1; c <= nx + 1; c++) cells.push({ id: names.find((n) => Math.abs(n.x - cols[0] - c * pitch) < pitch / 3 && Math.abs(n.y - rows[0] - r * rowPitch) < rowPitch / 3)?.id, x: cols[0] + c * pitch - 66.5 * u, y: rows[0] + r * rowPitch - 148 * u, size: 133 * u });
+  return { cells, step: 4 * u };
 }
 
 export const N = 32; // los retratos se comparan reducidos a 32x32
@@ -50,6 +50,14 @@ export function likeness(crop, avatar) {
   mx /= idx.length; my /= idx.length;
   for (const i of idx) { const a = crop[i] - mx, b = avatar[i] - my; xy += a * b; xx += a * a; yy += b * b; }
   return xy / Math.sqrt(xx * yy || 1);
+}
+
+// Brillo del recorte respecto al retrato oficial. El juego oscurece a los que no tienes:
+// medido en capturas reales, 0,93-1,16 los obtenidos y 0,50-0,62 los demás.
+export function isOwned(crop, avatar) {
+  let c = 0, a = 0;
+  for (let i = 0; i < N * N * 4; i += 4) if (avatar[i + 3] > 200) for (let j = 0; j < 3; j++) { c += crop[i + j]; a += avatar[i + j]; }
+  return c / a > 0.78;
 }
 
 const ctx2d = () => new OffscreenCanvas(N, N).getContext('2d', { willReadFrequently: true });
@@ -67,22 +75,25 @@ const loadAvatars = () => (avatars ??= Promise.all(CHARACTERS.map(async (c) => {
   return { id: c.id, data: pixels(ctx2d(), img) };
 })).catch((e) => { avatars = null; throw e; }));
 
+// Devuelve los que tienes y los que salen oscurecidos.
 // bmp: la captura; ocrWidth: ancho de la imagen que se pasó al lector, para convertir sus coordenadas
 export async function readGallery(lines, bmp, ocrWidth) {
   const g = findGallery(lines);
   if (!g) return null;
-  const k = bmp.width / ocrWidth, ctx = ctx2d(), ids = new Set(g.ids), list = await loadAvatars();
+  const k = bmp.width / ocrWidth, ctx = ctx2d(), owned = new Set(), missing = new Set(), list = await loadAvatars();
   for (const c of g.cells) {
-    const best = new Map();
+    const best = new Map(); let mid;
     for (const dy of [-1, 0, 1]) {
       const x = c.x * k, y = (c.y + dy * g.step) * k, s = c.size * k;
       if (x < 0 || y < 0 || x + s > bmp.width || y + s > bmp.height) continue;
       const crop = pixels(ctx, bmp, x, y, s, s);
+      if (!dy) mid = crop;
       for (const a of list) best.set(a.id, Math.max(best.get(a.id) ?? -1, likeness(crop, a.data)));
     }
     const [first, second] = [...best].sort((a, b) => b[1] - a[1]);
-    if (first && first[1] > 0.8 && first[1] - second[1] > 0.15) ids.add(first[0]);
+    const id = c.id ?? (first && first[1] > 0.8 && first[1] - second[1] > 0.15 ? first[0] : null);
+    if (id && mid) (isOwned(mid, list.find((a) => a.id === id).data) ? owned : missing).add(id);
   }
-  ids.add('traveler'); // toda cuenta lo tiene, y en la galería sale con el apodo del jugador
-  return [...ids];
+  owned.add('traveler'); // toda cuenta lo tiene, y en la galería sale con el apodo del jugador
+  return { owned: [...owned], missing: [...missing] };
 }

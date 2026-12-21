@@ -1,6 +1,6 @@
 # Teyvat Companion
 
-**Para usarla:** descarga `Teyvat-Companion-Instalador.exe` de la [última versión](https://github.com/JuanFelipe13/teyvat-companion/releases/latest) y ábrelo. Crea un acceso directo en el escritorio. Desde la 1.6.0, la app avisa cuando hay una versión nueva y se actualiza con un botón.
+**Para usarla:** descarga `Teyvat-Companion-Instalador.exe` de la [última versión](https://github.com/JuanFelipe13/teyvat-companion/releases/latest) y ábrelo. Puedes elegir en qué carpeta instalarla; las actualizaciones la respetan. Crea un acceso directo en el escritorio. Desde la 1.6.0, la app avisa cuando hay una versión nueva y se actualiza con un botón.
 
 **Cuando salga una versión nueva del juego** (personajes, armas o sets nuevos), en esta carpeta:
 

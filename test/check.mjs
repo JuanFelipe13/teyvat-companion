@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as L from '../src/logic.js';
-import { findGallery } from '../src/gallery.js';
+import { findGallery, isOwned } from '../src/gallery.js';
 import { personalConfig } from '../src/personal.js';
 import { parseRotation } from '../scripts/rotation.mjs';
 
@@ -38,9 +38,11 @@ assert.equal(parseRotation(rot.replace('i != 0', '.kuki.energy > 3'), ['nahida',
 // Galería de personajes: texto devuelto por el OCR de Windows en una captura real
 const gal = [["Galería de personajes", 287, 74, 528, 53], ["Anastasia", 136, 496, 185, 32], ["Dánica", 463, 496, 130, 32], ["Illuga", 176, 852, 107, 40], ["Lauma", 167, 1207, 125, 31], ["Varesa", 163, 1562, 134, 32], ["Colombina", 424, 851, 207, 32], ["Aino", 484, 1206, 86, 32], ["Iansán", 465, 1562, 124, 32], ["Valeri", 766, 496, 119, 32], ["Néfer", 769, 851, 115, 32], ["Ineffa", 765, 1206, 120, 32], ["Yumemizu..", 714, 1561, 222, 33], ["Odette", 1055, 496, 135, 32], ["Manekín fe..", 1012, 852, 219, 32], ["Dahlia", 1059, 1212, 129, 34], ["Lan Yan", 1048, 1562, 150, 32], ["Aliosha", 1348, 496, 142, 32], ["Flins", 1376, 851, 90, 32], ["Ifá", 1394, 1206, 54, 32], ["Mavuika", 1340, 1562, 160, 31], ["Ordenar por personaje obtenido", 279, 2019, 784, 51], ["Anastasia", 3318, 1766, 427, 76], ["Sé unió al equipo el 15/12/2026", 3082, 1888, 662, 49], ["Detalles", 3434, 2019, 204, 40]].map(([text, x, y, w, h]) => ({ text, x, y, w, h }));
 const found = findGallery(gal);
-assert.deepEqual([...found.ids].sort(), 'aino alyosha anastasya columbina dahlia danica flins iansan ifa illuga ineffa lanyan lauma mavuika nefer odette valeriy varesa yumemizukimizuki'.split(' '));
+assert.deepEqual(found.cells.map((c) => c.id).filter(Boolean).sort(), 'aino alyosha anastasya columbina dahlia danica flins iansan ifa illuga ineffa lanyan lauma mavuika nefer odette valeriy varesa yumemizukimizuki'.split(' '));
 assert(found.cells.some((c) => Math.abs(c.x - 98) < 16 && Math.abs(c.y - 1640) < 16), 'fila sin nombres'); // Ororon
 assert.equal(findGallery(gal.slice(0, 3)), null);
+const face = Uint8Array.from({ length: 4096 }, (_, i) => (i % 4 === 3 ? 255 : (i * 7) % 200)), dim = (k) => face.map((v, i) => (i % 4 === 3 ? 255 : v * k));
+assert(isOwned(dim(0.93), face) && !isOwned(dim(0.62), face), 'oscurecidos = no obtenidos');
 assert.equal(findGallery(['Raiden', 'Nahida', 'Bennett', 'Aino', 'Lauma'].map((text, i) => ({ text, x: 90 + i * 37, y: 100 + i * i * 41, w: 80, h: 20 }))), null);
 
 // Lector: español con errores típicos (tilde perdida, punto perdido) y panel de personaje al lado

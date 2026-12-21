@@ -76,9 +76,7 @@ const ELEMENTS = {
 };
 
 const GUIDED = CHARACTERS.filter((c) => c.guide);
-const INITIAL_ROSTER = [
-  'lauma', 'nefer', 'columbina', 'sucrose', 'varesa', 'nilou', 'baizhu', 'raiden', 'nahida', 'xingqiu', 'kuki', 'bennett', 'xiangling'
-];
+const INITIAL_ROSTER = ['traveler'];
 const EMPTY_ARTIFACT = {
   set: 'Emblema del Destino', piece: 'Cáliz', mainStat: 'Bono Daño Electro',
   substats: [{ name: 'Prob. CRIT', value: 10.1 }, { name: 'Daño CRIT', value: 19.4 }, { name: 'Recarga de Energía', value: 11 }, { name: 'ATQ%', value: 5.3 }]
@@ -179,16 +177,19 @@ export default function App() {
         const img = new Image();
         img.src = res.image;
         await img.decode();
-        const ids = await readGallery(res.lines, await createImageBitmap(img), res.ocrWidth);
-        if (ids) {
-          const { ownedIds: before } = latest.current, added = ids.filter((id) => !before.includes(id));
-          setOwnedIds((prev) => [...new Set([...prev, ...ids])]);
+        const read = await readGallery(res.lines, await createImageBitmap(img), res.ocrWidth);
+        if (read) {
+          const { ownedIds: before, account: acc } = latest.current;
+          const added = read.owned.filter((id) => !before.includes(id));
+          // Los leídos de tu perfil son tuyos seguro: esos no se quitan
+          const removed = read.missing.filter((id) => before.includes(id) && !acc?.builds?.[id]);
+          setOwnedIds((prev) => [...new Set([...prev, ...read.owned])].filter((id) => !removed.includes(id)));
           setPreviewImage(null);
           setElementFilter('Todos');
           setGalleryReads((n) => n + 1);
           setSearchQuery('');
           setActiveTab('roster');
-          const text = `Reconocí ${ids.length} personajes: ${added.length ? `${added.length} nuevos en tu roster` : 'ya los tenías todos'}.`;
+          const text = `Tienes ${read.owned.length} de los personajes que se ven: ${added.length ? `${added.length} nuevos en tu roster` : 'ya estaban todos marcados'}.${removed.length ? ` Quité ${removed.length} que no tienes.` : ''}`;
           showToast(text);
           if (fromGame) window.teyvat.showOverlay({ roster: text, ids: added });
           return;
