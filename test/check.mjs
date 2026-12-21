@@ -17,7 +17,8 @@ for (const c of L.CHARACTERS) {
 const SITES = ['Prydwen', 'KQM', 'Genshin-Builds', 'Genshin.gg', 'Gwisted'];
 for (const t of L.TEAMS) {
   assert.equal(new Set(t.members).size, 4, t.id);
-  assert(t.members.every((m) => L.charMap[m]) && !('dps' in t), t.id);
+  assert(t.members.every((m) => L.charMap[m]), t.id);
+  if (t.dps) assert(t.dps.value > 10000 && t.dps.value < 500000 && t.sources.some((s) => s.site === t.dps.site) && t.dps.url.startsWith('https://') && Object.entries(t.dps.cons ?? {}).every(([id, c]) => t.members.includes(id) && c > 0 && c <= 2), `${t.id}: DPS`);
   assert(t.sources.length && new Set(t.sources.map((s) => s.site)).size === t.sources.length && t.sources.every((s) => SITES.includes(s.site) && s.url.startsWith('https://')), t.id);
   for (const s of t.rotation ?? []) assert(t.members.includes(s.member) && s.action && (s.note || !t.explained), `${t.id}: ${s.member}`);
   t.gear?.forEach((g, i) => {
@@ -34,6 +35,8 @@ assert.equal(new Set(L.TEAMS.map((t) => t.id)).size, L.TEAMS.length, 'equipos re
 const rec = L.recommendTeams(own);
 assert(rec.full.length && rec.full.every((t) => t.members.every((m) => own.includes(m))));
 assert(rec.near.every((t) => t.members.filter((m) => !own.includes(m)).join() === t.missing.join()));
+const byDps = L.recommendTeams(L.CHARACTERS.map((c) => c.id), 'odette', { sort: 'dps' }).full;
+assert(byDps[0].dps && byDps.every((t, i) => !i || (byDps[i - 1].dps?.value ?? 0) >= (t.dps?.value ?? 0)));
 const newer = L.recommendTeams(L.CHARACTERS.map((c) => c.id), null, { sort: 'new' }).full;
 assert(newer.every((t, i) => !i || newer[i - 1].newest >= t.newest));
 const od = L.recommendTeams(['odette', ...own], 'odette');

@@ -1,7 +1,7 @@
 {
   "name": "teyvat-companion",
   "productName": "Teyvat Companion",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Compañero de escritorio para Genshin Impact",
   "author": "Teyvat Companion",
   "private": true,

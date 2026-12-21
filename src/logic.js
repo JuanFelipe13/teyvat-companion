@@ -265,7 +265,7 @@ export function recommendTeams(ownedIds, withId = null, { sort = 'sources', buil
     else if (missing.length === 1 && missing[0] !== withId) near.push({ ...t, missing });
     else if (withId && !missing.includes(withId)) far.push({ ...t, missing }); // solo al buscar un personaje concreto
   }
-  const score = (t) => { if (sort === 'new') return t.newest; const g = compareGear(t, builds); return g.better.length - g.worse.length; };
+  const score = (t) => { if (sort === 'new') return t.newest; if (sort === 'dps') return t.dps?.value ?? 0; const g = compareGear(t, builds); return g.better.length - g.worse.length; };
   const pick = (l, max) => {
     const list = sort === 'sources' ? l : l.map((t) => [score(t), t]).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
     return withId ? list.slice(0, max) : varied(list, max);

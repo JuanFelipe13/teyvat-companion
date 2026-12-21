@@ -17,11 +17,15 @@ export const gearText = (b) => (b?.cons == null && !b?.weapon ? null : `C${b.con
 
 export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
   const gear = compareGear(team, builds), n = team.sources.length;
+  const needs = Object.entries(team.dps?.cons ?? {}).map(([id, c]) => `${charMap[id].name} C${c}`).join(' y ');
   return (
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
       <button onClick={onToggle} aria-expanded={open} className="w-full p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left hover:bg-slate-800/40 transition-colors">
         <div className="shrink-0 md:max-w-72">
           <p className="text-sm font-black text-emerald-400">{n > 1 ? `Lo recomiendan ${n} páginas` : 'Lo recomienda 1 página'}</p>
+          {team.dps && (
+            <p className="text-sm font-bold text-white">≈ {(Math.round(team.dps.value / 1000) * 1000).toLocaleString('es')} DPS <span className="text-[11px] font-normal text-slate-400">según {team.dps.site}{needs && ` con ${needs}`}{team.dps.beta && ' (beta)'}</span></p>
+          )}
           {gear.verdict && <p className={`text-xs font-bold ${COLOR[gear.verdict]}`}>{VERDICT[gear.verdict]}</p>}
           <p className="text-[11px] text-slate-400">{team.sources.map((s) => s.site).join(' • ')}{team.rotation ? (team.explained ? ' • rotación explicada' : ' • con rotación') : ''}</p>
         </div>
@@ -83,6 +87,7 @@ export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
               <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{!team.explained && ' tE = pulsación corta, hE = mantener, D = esquivar; lo que va entre paréntesis es opcional.'}</p>
             </div>
           )}
+          {team.dps && <p className="text-xs text-slate-400">El DPS es un cálculo de {team.dps.site}, no el tuyo{team.dps.beta ? '. Usa datos de la beta y puede haber cambiado' : ''}. <a href={team.dps.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">Ver el cálculo</a></p>}
           <p className="text-xs text-slate-400">Ver en: {team.sources.map((s) => <a key={s.site} href={s.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline mr-3">{s.site}</a>)}</p>
         </div>
       )}

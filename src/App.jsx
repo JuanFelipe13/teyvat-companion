@@ -733,7 +733,7 @@ export default function App() {
                 <div className="max-w-2xl">
                   <h2 className="text-2xl font-bold text-white">Equipos Recomendados</h2>
                   <p className="text-sm text-slate-400 mt-1">
-                    Equipos recopilados de Prydwen, KQM, Genshin-Builds, Genshin.gg y Gwisted. Debajo de cada uno verás qué páginas lo recomiendan. Si añades tus artefactos, también te dirá si es probable que hagas más o menos daño de lo habitual.
+                    Equipos recopilados de Prydwen, KQM, Genshin-Builds, Genshin.gg y Gwisted. Debajo de cada uno verás qué páginas lo recomiendan y, si alguna lo publica, su DPS aproximado. Si añades tus artefactos, también te dirá si es probable que hagas más o menos daño de lo habitual.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
@@ -741,6 +741,7 @@ export default function App() {
                   <span className="block">Ordenar por</span>
                   <select value={teamSort} onChange={(e) => setTeamSort(e.target.value)} className="w-44 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
                     <option value="sources">Más recomendados</option>
+                    <option value="dps">DPS publicado</option>
                     <option value="new">Personajes más nuevos</option>
                     <option value="mine">Mejor equipados por mí</option>
                   </select>

@@ -61,6 +61,13 @@ function add(site, url, slots, extra = {}) {
   for (const s of slots) if (s.c && !(s.id in t.cons)) t.cons[s.id] = s.c;
   t.el ??= at('traveler')?.el;
   t.rotation ??= rotation(extra.rotation, t.members) ?? undefined;
+  if (extra.dps > 1000) {
+    // De varias cifras del mismo equipo: antes las que no son de la beta, luego con menos constelaciones, luego la más alta
+    const cons = Object.fromEntries(slots.filter((s) => s.c && s.id !== 'traveler' && chars[s.id].rarity === 5).map((s) => [s.id, s.c]));
+    const rank = (d) => [d.beta ? 1 : 0, Object.values(d.cons ?? {}).reduce((a, b) => a + b, 0), -d.value];
+    const dps = { value: Math.round(extra.dps), site, url: `${url}#calculations`, ...(extra.beta && { beta: true }), ...(Object.keys(cons).length && { cons }) };
+    if (!t.dps || (rank(dps).map((x, i) => x - rank(t.dps)[i]).find((x) => x) ?? 0) < 0) t.dps = dps;
+  }
   if (extra.tier && !(RANK[t.tier] <= RANK[extra.tier])) t.tier = extra.tier;
 }
 const setNames = (l) => l.map((x) => `${l.length > 1 ? 2 : 4} ${sets[key(x)] ?? (odd.add(x), x)}`).join(' + ');
@@ -132,7 +139,7 @@ async function gwisted() {
       for (const t of list) {
         if (t.members?.length !== 4 || /private sheet/i.test(JSON.stringify(t.note ?? ''))) continue;
         const load = (x) => { const l = x.artifacts?.sets ?? []; return { w: weaponName(x.weapon_name?.replace(/\s*R\d$/, '')), r: x.refinement ?? null, s: setNames(l.map((y) => y.name)) }; };
-        add('Gwisted', `${base}/${slug}`, t.members.map((x) => { const p = name(x); return p && { ...p, ...(x.weapon_name && load(x)) }; }), { gear: t.members.every((x) => x.weapon_name), rotation: (t.note ?? '').match(/Rotation:?\s*([^\n]+)/)?.[1] });
+        add('Gwisted', `${base}/${slug}`, t.members.map((x) => { const p = name(x); return p && { ...p, ...(x.weapon_name && load(x)) }; }), { dps: t.team_dps, beta: /beta/i.test(JSON.stringify(t)), gear: t.members.every((x) => x.weapon_name), rotation: (t.note ?? '').match(/Rotation:?\s*([^\n]+)/)?.[1] });
       }
     }
   });
