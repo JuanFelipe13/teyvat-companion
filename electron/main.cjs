@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, Menu, shell } = require('electron');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
-const { readFile, writeFile, unlink } = require('node:fs/promises');
+const { writeFile, unlink } = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
@@ -115,37 +115,6 @@ async function fetchUid(uid) {
   } catch { return { error: 'No se pudo conectar con Enka.Network. Revisa tu internet.' }; }
 }
 
-// ---------- Simulador gcsim (se ejecuta en este PC) ----------
-const teamCache = new Map();
-async function fetchTeam(db) {
-  if (!/^[\w-]{6,60}$/.test(db)) return { error: 'Equipo no válido.' };
-  if (teamCache.has(db)) return teamCache.get(db);
-  try {
-    const r = await fetch(`https://db.kqm.gg/api/share/db/${db}`, { headers: { 'User-Agent': 'TeyvatCompanion/1.0' }, signal: AbortSignal.timeout(20000) });
-    if (!r.ok) return { error: `La base de KQM respondió con un error (${r.status}).` };
-    const j = await r.json(), team = { config: j.config_file, names: j.character_details.map((c) => c.name), std: j.character_details.map((c) => ({ weapon: c.weapon.name, sets: c.sets ?? {} })) };
-    teamCache.set(db, team);
-    return team;
-  } catch { return { error: 'No se pudo conectar con la base de KQM. Revisa tu internet.' }; }
-}
-async function simulate(config) {
-  const base = path.join(app.getPath('temp'), `teyvat-${randomUUID()}`), exe = app.isPackaged ? path.join(process.resourcesPath, 'gcsim', 'gcsim.exe') : path.join(__dirname, '..', 'gcsim', 'gcsim.exe');
-  try {
-    await writeFile(`${base}.txt`, String(config));
-    const log = await new Promise((ok, fail) => {
-      const p = spawn(exe, ['-nb', '-c', `${base}.txt`, '-out', `${base}.json`], { windowsHide: true, timeout: 30000 });
-      let out = ''; p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (out += d));
-      p.on('error', fail); p.on('close', () => ok(out));
-    });
-    const weapon = log.match(/invalid weapon (\w+)/)?.[1];
-    if (weapon) return { error: 'gcsim todavía no incluye una de tus armas.' };
-    const j = JSON.parse(await readFile(`${base}.json`, 'utf8')), s = j.statistics;
-    return { dps: Math.round(s.dps.mean), split: s.character_dps.map((c) => Math.round(c.mean)), gear: j.character_details.map((c) => ({ weapon: c.weapon.name, cons: c.cons ?? 0 })) };
-  } catch { return { error: 'La simulación no terminó.' }; } finally {
-    for (const e of ['txt', 'json']) await unlink(`${base}.${e}`).catch(() => {});
-  }
-}
-
 // ---------- Actualizaciones (publicadas en GitHub) ----------
 autoUpdater.autoDownload = false; // solo se descarga si el usuario lo pide
 autoUpdater.autoInstallOnAppQuit = false;
@@ -196,8 +165,6 @@ app.whenReady().then(() => {
   ipcMain.handle('read-image', (_e, bytes) => readImage(Buffer.from(bytes)).catch((e) => ({ error: e.message })));
   ipcMain.handle('update-check', checkUpdate);
   ipcMain.handle('update-install', installUpdate);
-  ipcMain.handle('team', (_e, db) => fetchTeam(String(db)));
-  ipcMain.handle('simulate', (_e, config) => simulate(config));
   ipcMain.handle('capture', async () => {
     // Al pulsar el botón, la propia app taparía el juego: se oculta un instante.
     win.minimize();

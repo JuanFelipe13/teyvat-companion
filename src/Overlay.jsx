@@ -21,6 +21,7 @@ export default function Overlay() {
             </div>
             <span className={`px-3 py-1 rounded-xl border text-xl font-black ${TIER_CLASS[r.owners[0]?.tier ?? '?']}`}>{r.owners[0]?.tier ?? '?'}</span>
           </div>
+          {r.saved && <p className="mt-2 text-xs font-bold text-emerald-300">{r.saved}</p>}
           <div className="mt-3 space-y-1.5">
             {r.owners.map((o) => (
               <div key={o.id} className="flex items-center gap-2 text-xs">

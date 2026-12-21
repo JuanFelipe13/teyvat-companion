@@ -67,12 +67,16 @@ const pixels = (ctx, ...draw) => {
   ctx.drawImage(...draw, 0, 0, N, N);
   return ctx.getImageData(0, 0, N, N).data;
 };
+// Sin img.decode(): espera a que la ventana se redibuje y se queda colgado si el juego la tapa
+export const loadImage = (src) => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => ok(img);
+  img.onerror = () => fail(new Error('No se pudo abrir la imagen.'));
+  img.src = src;
+});
 let avatars;
 const loadAvatars = () => (avatars ??= Promise.all(CHARACTERS.map(async (c) => {
-  const img = new Image();
-  img.src = `./avatars/${c.id}.png`;
-  await img.decode();
-  return { id: c.id, data: pixels(ctx2d(), img) };
+  return { id: c.id, data: pixels(ctx2d(), await loadImage(`./avatars/${c.id}.png`)) };
 })).catch((e) => { avatars = null; throw e; }));
 
 // Devuelve los que tienes y los que salen oscurecidos.

@@ -7,8 +7,6 @@ const on = (ch) => (cb) => {
 contextBridge.exposeInMainWorld('teyvat', {
   fetchUid: (uid) => ipcRenderer.invoke('uid', uid),
   readImage: (bytes) => ipcRenderer.invoke('read-image', bytes),
-  fetchTeam: (db) => ipcRenderer.invoke('team', db),
-  simulate: (config) => ipcRenderer.invoke('simulate', config),
   capture: () => ipcRenderer.invoke('capture'),
   setHotkey: (key, enabled) => ipcRenderer.invoke('hotkey', key, enabled),
   showOverlay: (result) => ipcRenderer.send('overlay', result),

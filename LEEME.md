@@ -11,8 +11,6 @@
 5. `npm run publicar` crea el instalador y lo publica: las apps instaladas ofrecerán actualizarse
 
 Las guías están en `src/guides.json` (con el enlace a la fuente de cada una).
-`npm run equipos` vuelve a descargar los equipos: los simulados, con su DPS, de la base de KQM, y los muy nuevos, que KQM aún no tiene, de los cálculos de gwisted.com.
+`npm run equipos` vuelve a reunir los equipos de Prydwen, las guías de KQM, Genshin-Builds, Genshin.gg y Gwisted en `src/teams.json`, con enlace a cada página. Tarda unos 25 minutos porque Prydwen pide esperar 10 segundos entre páginas.
 
-El DPS personal lo calcula [gcsim](https://github.com/genshinsim/gcsim) 2.52.1 (licencia AGPL-3.0, en `gcsim/LICENSE`), incluido sin modificar en `gcsim/`. Para personajes o armas nuevos, sustituye `gcsim/gcsim.exe` por la versión reciente de su página oficial.
-
-Proyecto de fans sin relación con HoYoverse. Los nombres e imágenes de Genshin Impact pertenecen a HoYoverse. DPS de la [base de simulaciones de KQM](https://db.kqm.gg).
+Proyecto de fans sin relación con HoYoverse. Los nombres e imágenes de Genshin Impact pertenecen a HoYoverse.

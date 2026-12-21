@@ -2,18 +2,18 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, Users, Sparkles, Scan, BookOpen, Settings, Search, CheckCircle2, Circle, AlertTriangle, ArrowRight,
   Sword, Zap, Flame, Droplets, Wind, Leaf, Snowflake, Mountain, RotateCcw, Award,
-  Info, Check, Upload, Camera, Keyboard, RefreshCw, Bell, Image as ImageIcon, ShieldCheck
+  Gem, Info, Check, Upload, Camera, Keyboard, RefreshCw, Bell, Image as ImageIcon, ShieldCheck
 } from 'lucide-react';
 import {
-  CHARACTERS, TEAMS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
-  evaluate, rankOwners, parseArtifact, mapEnka, findAlerts, autoChecklist, setCounts, RANKS
+  CHARACTERS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
+  evaluate, rankOwners, parseArtifact, mapEnka, findAlerts, autoChecklist, setCounts, withPiece, equippedBy
 } from './logic.js';
 import { TIER_CLASS } from './tiers.js';
 import CharacterAvatar from './CharacterAvatar.jsx';
-import TeamCard, { ArtifactMark, RankBadge, gearText } from './TeamCard.jsx';
+import Gear from './Gear.jsx';
+import TeamCard, { ArtifactMark, gearText } from './TeamCard.jsx';
 import { useUpdate, UpdateBanner, UpdateSettings } from './Update.jsx';
-import { personalConfig, usable } from './personal.js';
-import { readGallery } from './gallery.js';
+import { loadImage, readGallery } from './gallery.js';
 
 // --- CONFIGURACIÓN DE ELEMENTOS ---
 const ELEMENTS = {
@@ -110,11 +110,17 @@ function ElementBadge({ element, size = 'sm' }) {
 const KEY_NAMES = { ' ': 'Space', '+': 'Plus', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right' };
 
 export default function App() {
+  const latest = useRef({});
   const [activeTab, setActiveTab] = useState('overview');
   const [storedIds, setOwnedIds] = useStored('roster', INITIAL_ROSTER);
   // La versión 1.0 guardaba dos Viajeros por separado
   const ownedIds = useMemo(() => [...new Set(storedIds.map((id) => (id.startsWith('traveler') ? 'traveler' : id)))].filter((id) => charMap[id]), [storedIds]);
-  const [account, setAccount] = useStored('account', null); // { uid, nickname, builds, when }
+  const [account, setAccount] = useStored('account', null); // { uid, nickname, when }
+  // Equipamiento de cada personaje, separado por cuenta. Hasta la 1.9 iba dentro de account y cada sincronización borraba lo anterior
+  const [allBuilds, setAllBuilds] = useStored('builds', account?.builds ? { [account.uid]: account.builds } : {});
+  const builds = allBuilds[account?.uid ?? ''] ?? {};
+  const setBuilds = (change) => { const uid = latest.current.account?.uid ?? ''; setAllBuilds((all) => ({ ...all, [uid]: change(all[uid] ?? {}) })); };
+  const [gearCharId, setGearCharId] = useState(null);
   const [uidInput, setUidInput] = useState(account?.uid ?? '');
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState(null);
@@ -133,11 +139,8 @@ export default function App() {
   const update = useUpdate();
   const [teamCharId, setTeamCharId] = useState('');
   const [teamView, setTeamView] = useState('all');
-  const [teamSort, setTeamSort] = useStored('teamSort', 'dps');
+  const [teamSort, setTeamSort] = useStored('teamOrder', 'sources');
   const [guideSearch, setGuideSearch] = useState('');
-  const [personal, setPersonal] = useState({}); // DPS con el equipo del jugador, por equipo
-  const [simulating, setSimulating] = useState(false);
-  useEffect(() => setPersonal({}), [account]);
   const [selectedGuideCharId, setSelectedGuideCharId] = useState('raiden');
   const [checklists, setChecklists] = useStored('checklists', {});
 
@@ -160,12 +163,22 @@ export default function App() {
     const res = await window.teyvat.fetchUid(uid);
     setSyncing(false);
     if (res.error) return showToast(res.error, 'error');
-    const { nickname, builds } = mapEnka(res.data);
-    const ids = Object.keys(builds);
-    setAccount({ uid, nickname, builds, when: Date.now() });
+    const { nickname, builds: read } = mapEnka(res.data);
+    const ids = Object.keys(read);
+    setAccount({ uid, nickname, when: Date.now() });
+    // Se suman a los que ya había; lo añadido sin UID pasa a la primera cuenta que se sincronice
+    setAllBuilds(({ '': loose, ...all }) => ({ ...all, [uid]: { ...loose, ...all[uid], ...read } }));
     if (!ids.length) return showToast('Encontré tu cuenta, pero tu vitrina está vacía u oculta. En el juego, pon personajes en tu perfil y activa "Mostrar detalles de personajes".', 'error');
     setOwnedIds((prev) => [...new Set([...prev, ...ids])]);
-    showToast(`Hola, ${nickname}. Personajes cargados de tu vitrina: ${ids.length}.`);
+    showToast(`Hola, ${nickname}. Personajes leídos de tu vitrina: ${ids.length}. Cámbialos en el juego y repite para añadir más.`);
+  };
+
+  // Guarda una pieza en su personaje y devuelve el texto para avisar
+  const savePiece = (id, art) => {
+    setBuilds((b) => withPiece(b, id, art));
+    setOwnedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    const n = new Set([...(latest.current.builds[id]?.artifacts ?? []).map((a) => a.piece), art.piece]).size;
+    return `Guardado: ${art.piece} de ${charMap[id].name} (${n} de 5).`;
   };
 
   // Recibe el resultado del lector (tecla global, botón, pegar o subir imagen)
@@ -175,15 +188,12 @@ export default function App() {
     const art = res.error ? null : parseArtifact(res.lines);
     if (!art && !res.error) {
       try {
-        const img = new Image();
-        img.src = res.image;
-        await img.decode();
-        const read = await readGallery(res.lines, await createImageBitmap(img), res.ocrWidth);
+        const read = await readGallery(res.lines, await createImageBitmap(await loadImage(res.image)), res.ocrWidth);
         if (read) {
-          const { ownedIds: before, account: acc } = latest.current;
+          const { ownedIds: before, builds: known } = latest.current;
           const added = read.owned.filter((id) => !before.includes(id));
           // Los leídos de tu perfil son tuyos seguro: esos no se quitan
-          const removed = read.missing.filter((id) => before.includes(id) && !acc?.builds?.[id]);
+          const removed = read.missing.filter((id) => before.includes(id) && !known[id]);
           setOwnedIds((prev) => [...new Set([...prev, ...read.owned])].filter((id) => !removed.includes(id)));
           setPreviewImage(null);
           setElementFilter('Todos');
@@ -205,16 +215,23 @@ export default function App() {
       return;
     }
     const owners = rankOwners(art, ownedIds).slice(0, 3);
-    setActiveTab('evaluator');
+    const adding = latest.current.activeTab === 'gear', wearer = equippedBy(res.lines) ?? (adding ? latest.current.gearId : null);
+    // Si no se leyó bien el tipo, la stat principal o el set, no se guarda sola: se revisa a mano
+    const doubt = art.warnings.some((w) => !w.startsWith('Leí'));
+    const saved = wearer && !doubt ? savePiece(wearer, art) : null;
     setWarnings(art.warnings);
-    setEvalArtifact(fourSubs(art));
-    if (owners[0]) setEvalCharId(owners[0].id);
-    showToast(`Artefacto leído: ${art.substats.length} substats detectadas.`);
-    if (fromGame) window.teyvat.showOverlay({ ...art, cv: evaluate(art, null).cv, owners });
+    if (saved && adding) setGearCharId(wearer);
+    else {
+      setActiveTab('evaluator');
+      setEvalArtifact(fourSubs(art));
+      if (wearer ?? owners[0]) setEvalCharId(wearer ?? owners[0].id);
+    }
+    showToast(saved ?? (adding ? 'Revisa los datos y pulsa Guardar.' : `Artefacto leído: ${art.substats.length} substats detectadas.`), adding && !saved ? 'error' : 'success');
+    if (fromGame) window.teyvat.showOverlay({ ...art, cv: evaluate(art, null).cv, owners: saved ? [{ ...charMap[wearer], ...evaluate(art, charMap[wearer]) }] : owners, saved });
   };
 
   const scanBlob = async (blob) => {
-    if (latest.current.activeTab !== 'roster') setActiveTab('evaluator');
+    if (!['roster', 'gear'].includes(latest.current.activeTab)) setActiveTab('evaluator');
     setIsScanning(true);
     const image = URL.createObjectURL(blob);
     setPreviewImage(image);
@@ -237,8 +254,8 @@ export default function App() {
   };
 
   // Los avisos externos usan siempre la versión actual de estas funciones
-  const latest = useRef();
-  latest.current = { handleScan, scanBlob, handleSyncUid, account, ownedIds, activeTab };
+  const gearId = ownedIds.includes(gearCharId) ? gearCharId : ownedIds[0];
+  latest.current = { handleScan, scanBlob, handleSyncUid, account, builds, ownedIds, activeTab, gearId };
   useEffect(() => {
     const offCapture = window.teyvat.onCapture((res) => latest.current.handleScan(res, true));
     const offGame = window.teyvat.onGame(({ active, ok }) => {
@@ -274,44 +291,13 @@ export default function App() {
   }, [isListeningHotkey, hotkeyEnabled]);
 
   const bestTeams = useMemo(() => recommendTeams(ownedIds), [ownedIds]);
-  const analyzedTeams = useMemo(() => (teamCharId ? recommendTeams(ownedIds, teamCharId) : bestTeams), [ownedIds, teamCharId, bestTeams]);
+  const analyzedTeams = useMemo(() => recommendTeams(ownedIds, teamCharId || null, { sort: teamSort, builds }), [ownedIds, teamCharId, teamSort, allBuilds, account]);
   const bestTeam = bestTeams.full[0];
-  const myTeams = [...analyzedTeams.full, ...analyzedTeams.near].filter((t) => t.db && t.members.some((m) => usable(m, account?.builds[m])));
-
-  const handleSimulate = async () => {
-    const { builds } = account;
-    setSimulating(true);
-    for (const t of myTeams) {
-      if (personal[t.db]) continue;
-      let res = await window.teyvat.fetchTeam(t.db);
-      if (!res.error) {
-        try {
-          const config = (potential) => personalConfig(res.config, t.members, res.names, builds, res.std, { potential });
-          const [now, best] = await Promise.all([window.teyvat.simulate(config(false)), window.teyvat.simulate(config(true))]);
-          res = { ...now, potential: Math.max(now.dps ?? 0, best.dps ?? 0) };
-        }
-        catch (e) { res = { error: `No se pudo adaptar la simulación (${e.message}).` }; }
-      }
-      if (latest.current.account?.builds !== builds) break; // se sincronizó otro UID a mitad
-      setPersonal((p) => ({ ...p, [t.db]: { ...res, mine: t.members.map((m) => usable(m, builds[m])) } }));
-    }
-    setSimulating(false);
-  };
-  // Se calcula solo al abrir la pestaña; cada equipo se simula una vez
-  useEffect(() => {
-    if (activeTab === 'teams' && !simulating && myTeams.some((t) => !personal[t.db])) handleSimulate();
-  }, [activeTab, simulating, personal, analyzedTeams, account]);
-  // Los equipos sin calcular quedan detrás, en su orden de siempre
-  const sortTeams = (list) => {
-    const score = (t) => { const p = personal[t.db]; return !p?.dps ? -1 : teamSort === 'mine' ? p.dps : (teamSort === 'rank' ? p.dps : p.potential) / t.dps; };
-    return teamSort === 'dps' ? list : [...list].sort((a, b) => score(b) - score(a));
-  };
   const teamGroups = [
     ['full', 'Ya puedes armarlos', analyzedTeams.full, 'text-emerald-400'],
     ['near', 'Te falta 1 personaje', analyzedTeams.near, 'text-amber-300'],
     ...(teamCharId ? [['far', 'Te faltan 2 o más', analyzedTeams.far, 'text-rose-300']] : [])
   ];
-  const outdated = Object.values(account?.builds ?? {}).some((b) => b.cons == null); // leído con una versión anterior
 
   const filteredRoster = useMemo(() => {
     return CHARACTERS
@@ -320,14 +306,14 @@ export default function App() {
     // El orden solo se recalcula al filtrar o leer la galería, para que las tarjetas no salten al marcarlas
   }, [searchQuery, elementFilter, activeTab, galleryReads]);
 
-  const alerts = useMemo(() => findAlerts(account?.builds ?? {}), [account]);
+  const alerts = useMemo(() => findAlerts(builds), [allBuilds, account]);
   const evalChar = charMap[evalCharId];
   const evaluation = useMemo(() => evaluate(evalArtifact, evalChar), [evalArtifact, evalChar]);
   const owners = useMemo(() => rankOwners(evalArtifact, ownedIds).slice(0, 4), [evalArtifact, ownedIds]);
 
   const selectedGuideChar = charMap[selectedGuideCharId];
   const guide = selectedGuideChar.guide;
-  const guideBuild = account?.builds[selectedGuideCharId];
+  const guideBuild = builds[selectedGuideCharId];
   const currentChecklist = { ...autoChecklist(selectedGuideCharId, guideBuild), ...checklists[selectedGuideCharId] };
   const toggleChecklist = (key) =>
     setChecklists((prev) => ({ ...prev, [selectedGuideCharId]: { ...prev[selectedGuideCharId], [key]: !currentChecklist[key] } }));
@@ -338,6 +324,7 @@ export default function App() {
     { id: 'overview', label: 'Inicio / Resumen', icon: LayoutDashboard },
     { id: 'roster', label: 'Mi Roster', icon: Users, badge: ownedIds.length },
     { id: 'teams', label: 'Equipos Recomendados', icon: Sparkles, badge: bestTeams.total.toLocaleString('es') },
+    { id: 'gear', label: 'Mis Artefactos', icon: Gem, badge: `${ownedIds.filter((id) => builds[id]?.artifacts.length === 5).length}/${ownedIds.length}` },
     { id: 'evaluator', label: 'Evaluador & Escáner', icon: Scan },
     { id: 'guides', label: 'Guía de Builds', icon: BookOpen },
     { id: 'settings', label: 'Ajustes', icon: Settings }
@@ -526,7 +513,7 @@ export default function App() {
                   <div>
                     <p className="text-xs text-slate-400">Alertas de Artefactos</p>
                     <p className="text-3xl font-black text-rose-400 mt-1">{alerts.length}</p>
-                    <p className="text-[11px] text-slate-400 mt-1">{account ? 'mejoras detectadas' : 'sincroniza tu UID para verlas'}</p>
+                    <p className="text-[11px] text-slate-400 mt-1">{Object.keys(builds).length ? 'mejoras detectadas' : 'añade tus artefactos para verlas'}</p>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
                     <Bell className="w-5 h-5 text-rose-400" />
@@ -564,9 +551,9 @@ export default function App() {
                   <div className="space-y-3">
                     {!alerts.length && (
                       <p className="text-sm text-slate-400">
-                        {account
-                          ? 'No hay artefactos por cambiar entre los personajes de tu vitrina que tienen guía.'
-                          : 'Escribe tu UID arriba y pulsa Sincronizar. Se revisarán los artefactos de los personajes que muestras en tu perfil del juego.'}
+                        {Object.keys(builds).length
+                          ? 'No hay artefactos por cambiar entre los que has añadido.'
+                          : 'Escribe tu UID arriba y pulsa Sincronizar, o añade tus artefactos con capturas en Mis Artefactos.'}
                       </p>
                     )}
                     {alerts.slice(0, 6).map((alert) => (
@@ -611,15 +598,14 @@ export default function App() {
                         Tu Mejor Equipo Actual
                       </h3>
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                        {bestTeam?.dps ? `${Math.round(bestTeam.dps / 1000)}k DPS` : '—'}
+                        {bestTeam ? `${bestTeam.sources.length} ${bestTeam.sources.length > 1 ? 'páginas' : 'página'}` : '—'}
                       </span>
                     </div>
 
                     {bestTeam ? (
                       <div className="space-y-3">
                         <div>
-                          
-                          <p className="text-xs text-sky-400">Mayor DPS simulado con tu roster</p>
+                          <p className="text-xs text-sky-400">El más recomendado con tu roster: {bestTeam.sources.map((s) => s.site).join(', ')}</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {bestTeam.members.map((mId) => (
@@ -664,7 +650,7 @@ export default function App() {
                   <p className="text-sm text-slate-400 mt-1">
                     Más rápido: abre la Galería de personajes en el juego y pulsa <b className="text-amber-300">{captureHotkey}</b>, o pega aquí la captura con Ctrl+V. Baja la lista y repite hasta que salgan todos.
                   </p>
-                  <p className="text-xs text-slate-400 mt-2"><ArtifactMark known /> Artefactos leídos de tu vitrina. <ArtifactMark /> Lo tienes, pero sus artefactos no se han leído.</p>
+                  <p className="text-xs text-slate-400 mt-2"><ArtifactMark known /> Artefactos añadidos. <ArtifactMark /> Lo tienes, pero sus artefactos no se han leído. <button onClick={() => setActiveTab('gear')} className="text-sky-400 hover:underline">Añadirlos</button></p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer focus-within:ring-2 focus-within:ring-white">
@@ -731,7 +717,7 @@ export default function App() {
                         <ElementBadge element={ch.element} size="xs" />
                         <p className="font-bold text-sm text-white truncate pt-0.5">{ch.name}</p>
                         <p className="text-[11px] text-slate-400 truncate">{ch.weapon}</p>
-                        {isOwned && <p className="text-[11px] text-slate-300"><ArtifactMark known={!!account?.builds[ch.id]} /> {gearText(account?.builds[ch.id]) ?? (account?.builds[ch.id] ? 'Artefactos leídos' : 'Artefactos sin leer')}</p>}
+                        {isOwned && <p className="text-[11px] text-slate-300"><ArtifactMark known={!!builds[ch.id]?.artifacts.length} /> {gearText(builds[ch.id]) ?? (builds[ch.id]?.artifacts.length ? `${builds[ch.id].artifacts.length} de 5 artefactos` : 'Artefactos sin leer')}</p>}
                       </div>
                     </button>
                   );
@@ -747,17 +733,16 @@ export default function App() {
                 <div className="max-w-2xl">
                   <h2 className="text-2xl font-bold text-white">Equipos Recomendados</h2>
                   <p className="text-sm text-slate-400 mt-1">
-                    DPS simulado con gcsim y publicado en la base de KQM: nivel 90, artefactos estándar, 5★ sin constelaciones salvo que se indique, 4★ con las que indica cada equipo y un solo enemigo. Los equipos muy nuevos vienen de cálculos publicados en Gwisted, que suelen dar un 7% menos que KQM. El tuyo cambiará según tus artefactos y tu manejo.
+                    Equipos recopilados de Prydwen, KQM, Genshin-Builds, Genshin.gg y Gwisted. Debajo de cada uno verás qué páginas lo recomiendan. Si añades tus artefactos, también te dirá si es probable que hagas más o menos daño de lo habitual.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                 <label className="text-xs text-slate-400 space-y-1">
                   <span className="block">Ordenar por</span>
                   <select value={teamSort} onChange={(e) => setTeamSort(e.target.value)} className="w-44 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
-                    <option value="dps">DPS publicado</option>
-                    <option value="mine">Mi DPS</option>
-                    <option value="rank">Mi rango</option>
-                    <option value="potential">Rango potencial</option>
+                    <option value="sources">Más recomendados</option>
+                    <option value="new">Personajes más nuevos</option>
+                    <option value="mine">Mejor equipados por mí</option>
                   </select>
                 </label>
                 <label className="text-xs text-slate-400 space-y-1">
@@ -769,22 +754,6 @@ export default function App() {
                 </label>
                 </div>
               </div>
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-sm text-slate-300">
-                  <b className="text-white">Tu DPS personal.</b> {!account ? 'Sincroniza tu UID para simular estos equipos con tus constelaciones, armas, artefactos y talentos.'
-                    : outdated ? 'Vuelve a pulsar Sincronizar UID: ahora la app también lee tus constelaciones y tus armas.'
-                    : myTeams.length ? 'Se repite cada simulación con tus constelaciones, armas, artefactos y talentos. Los que no estén en la vitrina de tu perfil usan el equipo estándar.'
-                    : 'Ninguno de estos equipos tiene personajes de la vitrina de tu perfil. Ponlos en ella dentro del juego y vuelve a sincronizar tu UID.'}
-                </p>
-                <button onClick={() => setPersonal({})} disabled={!myTeams.length || simulating} className="shrink-0 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-sm font-bold disabled:opacity-40">
-                  {simulating ? 'Calculando...' : 'Volver a calcular'}
-                </button>
-              </div>
-              <details className="text-xs text-slate-400">
-                <summary className="cursor-pointer text-sky-400 font-semibold">¿Cómo funcionan los rangos?</summary>
-                <p className="mt-2">Cada equipo se compara solo consigo mismo: tu DPS frente al que publicó KQM para ese mismo equipo. Igualarlo es Diamante; los rangos superiores piden constelaciones, armas o artefactos mejores que los de la simulación.</p>
-                <div className="mt-2 flex flex-wrap gap-2">{RANKS.map((r, index) => <span key={r.name} className="inline-flex items-center gap-1"><RankBadge rank={{ ...r, index }} small /> {r.min ? `${r.min}%` : 'menos de 40%'}</span>)}</div>
-              </details>
               <div className="flex flex-wrap gap-2">
                 {[['all', 'Resumen'], ...teamGroups].map(([view, title, list]) => (
                   <button key={view} onClick={() => setTeamView(view)} aria-pressed={teamView === view} className={`px-3 py-2 rounded-xl border text-xs font-bold ${teamView === view ? 'bg-amber-400 border-amber-400 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
@@ -795,14 +764,21 @@ export default function App() {
               {teamGroups.filter(([view]) => teamView === 'all' || teamView === view).map(([view, title, list, color]) => (
                 <div key={title} className="space-y-3">
                   <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.total.toLocaleString('es')}` : list.length})</h3>
-                  {!list.length && <p className="text-sm text-slate-400">{teamCharId && !TEAMS.some((t) => t.members.includes(teamCharId)) ? `Nadie ha publicado todavía el DPS de un equipo con ${charMap[teamCharId].name}.` : 'No hay equipos en este grupo. Marca más personajes en Mi Roster.'}</p>}
-                  {sortTeams(list).slice(0, teamView === 'all' ? 5 : undefined).map((team) => (
-                    <TeamCard key={team.id} team={team} builds={account?.builds} personal={personal[team.db]} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
+                  {!list.length && <p className="text-sm text-slate-400">No hay equipos en este grupo. Marca más personajes en Mi Roster.</p>}
+                  {list.slice(0, teamView === 'all' ? 5 : undefined).map((team) => (
+                    <TeamCard key={team.id} team={team} builds={builds} onAddGear={(id) => { setGearCharId(id); setWarnings([]); setActiveTab('gear'); }} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
                   ))}
                   {teamView === 'all' && list.length > 5 && <button onClick={() => setTeamView(view)} className="text-xs font-bold text-sky-400 hover:underline">Ver los {list.length} equipos</button>}
                 </div>
               ))}
             </div>
+          )}
+
+          {/* === MIS ARTEFACTOS === */}
+          {activeTab === 'gear' && (
+            <Gear ownedIds={ownedIds} builds={builds} setBuilds={setBuilds} charId={gearId} setCharId={(id) => { setGearCharId(id); setWarnings([]); }} hotkey={captureHotkey} scanning={isScanning} warnings={warnings}
+              onFiles={async (files) => { for (const f of files) await latest.current.scanBlob(f); }}
+              onEdit={(a) => { setEvalCharId(gearId); setEvalArtifact(fourSubs(a)); setWarnings([]); setPreviewImage(null); setActiveTab('evaluator'); }} />
           )}
 
           {/* === PESTAÑA 4: EVALUADOR & ESCÁNER === */}
@@ -997,6 +973,15 @@ export default function App() {
                         </div>
                       ))}
                     </div>
+                    <button
+                      onClick={() => {
+                        showToast(savePiece(evalCharId, { ...evalArtifact, substats: evalArtifact.substats.filter((s) => s.name && Number(s.value) > 0).map((s) => ({ name: s.name, value: Number(s.value) })) }));
+                        setGearCharId(evalCharId); setWarnings([]); setPreviewImage(null); setActiveTab('gear');
+                      }}
+                      className="w-full px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold"
+                    >
+                      Guardar en {evalChar.name}
+                    </button>
                   </div>
                 </div>
 
@@ -1162,7 +1147,7 @@ export default function App() {
 
                 <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
                   <h4 className="text-xs font-bold uppercase text-slate-400">{guideBuild ? 'Tus stats frente a la referencia' : 'Stats de referencia'}</h4>
-                  <p className="text-[11px] text-slate-400">{guide.simulated ? 'Valores habituales en las simulaciones de KQM con más DPS, sin contar mejoras del equipo.' : 'Orientativas: todavía no hay simulaciones de este personaje.'}</p>
+                  <p className="text-[11px] text-slate-400">Orientativas, según la guía del personaje.</p>
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
                     {Object.entries(guide.ideal).map(([k, goal]) => {
                       const mine = guideBuild?.stats[k];

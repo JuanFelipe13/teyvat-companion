@@ -5531,7 +5531,7 @@
   }
  },
  "rotations": {
-  "7ghprFmpTnKw": [
+  "escoffier,furina,kamisatoayaka,shenhe": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -5558,7 +5558,7 @@
     "note": "Su tormenta de hielo: el golpe principal de la rotación"
    }
   ],
-  "8hqTtTK6fgr9": [
+  "escoffier,furina,kamisatoayaka,yelan": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -5580,7 +5580,7 @@
     "note": "Lanza su Definitiva sobre enemigos congelados"
    }
   ],
-  "pwWFCWQqHpKB": [
+  "escoffier,furina,skirk,xingqiu": [
    {
     "member": "xingqiu",
     "action": "E",
@@ -5607,7 +5607,7 @@
     "note": "Ataca mientras las espadas congelan a los enemigos"
    }
   ],
-  "h97kFbH7Dn6K": [
+  "lauma,nahida,raiden,xingqiu": [
    {
     "member": "nahida",
     "action": "E",
@@ -5629,7 +5629,7 @@
     "note": "Ataca con Electro, revienta semillas y da energía"
    }
   ],
-  "B6DHGm7mzD7F": [
+  "albedo,bennett,citlali,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -5656,7 +5656,7 @@
     "note": "Descarga todo su daño con las mejoras activas"
    }
   ],
-  "6KtP6DPJdLLh": [
+  "albedo,chiori,columbina,zhongli": [
    {
     "member": "zhongli",
     "action": "E (mantener)",
@@ -5683,7 +5683,7 @@
     "note": "Se queda en campo provocando las reacciones"
    }
   ],
-  "dHNbrBTPbRww": [
+  "escoffier,eula,furina,shenhe": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -5710,7 +5710,7 @@
     "note": "Consume acumulaciones y remata antes de que estalle"
    }
   ],
-  "cL99z9WW9QJp": [
+  "escoffier,eula,furina,yelan": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -5732,7 +5732,7 @@
     "note": "Espada de luz y combo físico principal"
    }
   ],
-  "CCfCgbn8d6Gq": [
+  "escoffier,shenhe,skirk,yelan": [
    {
     "member": "escoffier",
     "action": "E, Q",
@@ -5754,7 +5754,7 @@
     "note": "Aprovecha las mejoras en su turno largo"
    }
   ],
-  "CFR8nTTkcnkn": [
+  "durin,faruzan,nicole,wanderer": [
    {
     "member": "faruzan",
     "action": "Q, N",
@@ -5781,7 +5781,7 @@
     "note": "Gasta la barra de vuelo; Definitiva si está lista"
    }
   ],
-  "kQf8NgFBNbFN": [
+  "escoffier,faruzan,furina,wanderer": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -5808,7 +5808,7 @@
     "note": "Vuela y ataca hasta agotar la barra"
    }
   ],
-  "djprtcCPkdtP": [
+  "columbina,ineffa,kazuha,neuvillette": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -5835,7 +5835,7 @@
     "note": "Rayos de agua cargados: su daño principal"
    }
   ],
-  "Bkrnzz8GFTQM": [
+  "furina,ineffa,lauma,neuvillette": [
    {
     "member": "lauma",
     "action": "N, E, Q",
@@ -5857,7 +5857,7 @@
     "note": "Un básico aplica Hydro y luego encadena 4 cargados"
    }
   ],
-  "mzMrcpmdCJKH": [
+  "durin,emilie,kinich,nicole": [
    {
     "member": "emilie",
     "action": "E",
@@ -5879,7 +5879,7 @@
     "note": "DPS principal mientras el difusor golpea"
    }
   ],
-  "JbM6p7GMQfrQ": [
+  "clorinde,durin,emilie,fischl": [
    {
     "member": "durin",
     "action": "E, Q",
@@ -5901,7 +5901,7 @@
     "note": "Combo principal de la rotación"
    }
   ],
-  "b7zgnw7FGpfN": [
+  "chevreuse,durin,nicole,varesa": [
    {
     "member": "chevreuse",
     "action": "E (mantener), Q",
@@ -5923,7 +5923,7 @@
     "note": "Repite 6 combos de caída (P): su daño principal"
    }
   ],
-  "zCPT6HgdPwQz": [
+  "columbina,ineffa,varesa,xilonen": [
    {
     "member": "ineffa",
     "action": "E, Q",
@@ -5955,7 +5955,7 @@
     "note": "2 combos de caída más"
    }
   ],
-  "LNJ6bpFTFDCw": [
+  "columbina,flins,ineffa,sucrose": [
    {
     "member": "ineffa",
     "action": "E, Q",
@@ -5977,7 +5977,7 @@
     "note": "DPS principal que explota la carga lunar"
    }
   ],
-  "DDG9TCNWWLMf": [
+  "columbina,flins,ineffa,jahoda": [
    {
     "member": "ineffa",
     "action": "E, Q",
@@ -6004,7 +6004,7 @@
     "note": "Cierra la rotación curando"
    }
   ],
-  "dgrnFfccBCDb": [
+  "furina,neuvillette,venti,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -6046,7 +6046,7 @@
     "note": "Remata antes de repetir"
    }
   ],
-  "N9kbKgprGGhc": [
+  "kamisatoayaka,mona,shenhe,venti": [
    {
     "member": "venti",
     "action": "E, Q, N",
@@ -6078,7 +6078,7 @@
     "note": "Sigue atacando mientras duran las mejoras"
    }
   ],
-  "C6b9NjPTNbMk": [
+  "escoffier,furina,qiqi,skirk": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -6110,7 +6110,7 @@
     "note": "Repite el daño fuerte"
    }
   ],
-  "QdzfFQLj98qd": [
+  "durin,emilie,nicole,yanfei": [
    {
     "member": "emilie",
     "action": "E o Q",
@@ -6142,7 +6142,7 @@
     "note": "Cargado al tener sellos; usa E cuando vuelva"
    }
   ],
-  "jRcPLtDBgBLd": [
+  "durin,fischl,nicole,yanfei": [
    {
     "member": "nicole",
     "action": "Q, E",
@@ -6174,7 +6174,7 @@
     "note": "Daño principal con sobrecarga"
    }
   ],
-  "p8Crm967dKBD": [
+  "escoffier,furina,skirk,yelan": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -6196,7 +6196,7 @@
     "note": "Fase principal de daño"
    }
   ],
-  "PczKr79Jptjq": [
+  "columbina,ineffa,lauma,yelan": [
    {
     "member": "columbina",
     "action": "E, Q",
@@ -6233,7 +6233,7 @@
     "note": "Termina la vuelta"
    }
   ],
-  "gHkWHPnL7Rbz": [
+  "candace,columbina,ineffa,lauma": [
    {
     "member": "columbina",
     "action": "E (Q si está)",
@@ -6270,7 +6270,7 @@
     "note": "Termina la vuelta"
    }
   ],
-  "JHm9QCmFcRbf": [
+  "candace,escoffier,furina,skirk": [
    {
     "member": "candace",
     "action": "N, E, N",
@@ -6297,7 +6297,7 @@
     "note": "Fase principal de daño"
    }
   ],
-  "z96btjmCWk8L": [
+  "bennett,chevreuse,fischl,lyney": [
    {
     "member": "bennett",
     "action": "E, Q",
@@ -6329,7 +6329,7 @@
     "note": "Remata con la segunda habilidad"
    }
   ],
-  "hLLjpCLTWJLd": [
+  "arlecchino,chevreuse,fischl,nicole": [
    {
     "member": "arlecchino",
     "action": "E",
@@ -6361,7 +6361,7 @@
     "note": "Fase principal de daño"
    }
   ],
-  "GNCrTTKPpmmN": [
+  "arlecchino,bennett,lanyan,yelan": [
    {
     "member": "yelan",
     "action": "E, N, Q",
@@ -6388,7 +6388,7 @@
     "note": "Fase principal de daño"
    }
   ],
-  "KPBbHPMRQcNK": [
+  "lanyan,mavuika,mualani,xilonen": [
    {
     "member": "xilonen",
     "action": "E, 2 × N",
@@ -6420,7 +6420,7 @@
     "note": "Cierra la rotación"
    }
   ],
-  "WPwTfHb8grpb": [
+  "mualani,sucrose,xiangling,xilonen": [
    {
     "member": "xilonen",
     "action": "E + 2 × N",
@@ -6447,7 +6447,7 @@
     "note": "Mordiscos cargados y Definitiva con vaporizado"
    }
   ],
-  "Tw8F8Prgf98W": [
+  "furina,mualani,nahida,xiangling": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -6474,7 +6474,7 @@
     "note": "Mordiscos y Definitiva vaporizados"
    }
   ],
-  "BLKw7gNMgkJN": [
+  "chongyun,escoffier,furina,skirk": [
    {
     "member": "chongyun",
     "action": "E + N",
@@ -6501,7 +6501,7 @@
     "note": "Entra en su forma especial y hace el daño principal"
    }
   ],
-  "J8GFWdgN9cgT": [
+  "bennett,chongyun,citlali,mavuika": [
    {
     "member": "chongyun",
     "action": "E",
@@ -6528,7 +6528,7 @@
     "note": "Cargados en moto con derretido"
    }
   ],
-  "Jq7cpQw77rDQ": [
+  "durin,fischl,yelan,yoimiya": [
    {
     "member": "fischl",
     "action": "E + N",
@@ -6555,7 +6555,7 @@
     "note": "Su fase de daño: flechas Pyro"
    }
   ],
-  "d6qnqbLgLhGM": [
+  "chevreuse,durin,fischl,yoimiya": [
    {
     "member": "fischl",
     "action": "N + E",
@@ -6582,7 +6582,7 @@
     "note": "Su fase de daño con sobrecarga"
    }
   ],
-  "mhbccfFBFqFn": [
+  "clorinde,durin,fischl,kirara": [
    {
     "member": "durin",
     "action": "2 × E + Q",
@@ -6614,7 +6614,7 @@
     "note": "Renueva el escudo antes de la segunda tanda"
    }
   ],
-  "pFfJDn6ML6gQ": [
+  "clorinde,fischl,kirara,sucrose": [
    {
     "member": "fischl",
     "action": "Q",
@@ -6646,7 +6646,7 @@
     "note": "Renueva a Oz"
    }
   ],
-  "w6wm8MRf989p": [
+  "clorinde,durin,fischl,nahida": [
    {
     "member": "durin",
     "action": "2 × E + Q",
@@ -6678,7 +6678,7 @@
     "note": "Segunda tanda de daño"
    }
   ],
-  "kzfkd9j687qP": [
+  "bennett,citlali,freminet,xianyun": [
    {
     "member": "xianyun",
     "action": "E + caída + Q",
@@ -6705,7 +6705,7 @@
     "note": "Usa E entre caídas para derretir más golpes"
    }
   ],
-  "n8hFQnQPNDKP": [
+  "columbina,freminet,ineffa,yelan": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -6732,7 +6732,7 @@
     "note": "Acumula presión y la libera: daño físico"
    }
   ],
-  "htPBrkGBNQNb": [
+  "columbina,ineffa,sethos,sucrose": [
    {
     "member": "ineffa",
     "action": "E",
@@ -6764,7 +6764,7 @@
     "note": "Tiros totalmente cargados"
    }
   ],
-  "wCFHTFKBNHN8": [
+  "durin,fischl,nahida,sethos": [
    {
     "member": "durin",
     "action": "2 × E + Q",
@@ -6791,7 +6791,7 @@
     "note": "Tiros totalmente cargados"
    }
   ],
-  "td98bJWKcqjH": [
+  "columbina,ineffa,ororon,yumemizukimizuki": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -6823,7 +6823,7 @@
     "note": "Golpe cargado al acabar su estado"
    }
   ],
-  "MFztqWTP7nkm": [
+  "fischl,furina,xilonen,yumemizukimizuki": [
    {
     "member": "xilonen",
     "action": "Q",
@@ -6855,7 +6855,7 @@
     "note": "Activa a Oz en la segunda mitad"
    }
   ],
-  "PrL8KbtBdGDq": [
+  "columbina,durin,ineffa,nicole": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -6882,7 +6882,7 @@
     "note": "Se queda en el campo haciendo daño"
    }
   ],
-  "CrRmHmjrQrgr": [
+  "beidou,clorinde,fischl,nahida": [
    {
     "member": "fischl",
     "action": "E",
@@ -6919,7 +6919,7 @@
     "note": "Segunda ronda de daño"
    }
   ],
-  "LfPbzHrFCqbG": [
+  "beidou,nahida,xingqiu,yaemiko": [
    {
     "member": "nahida",
     "action": "E Q",
@@ -6951,7 +6951,7 @@
     "note": "Atacante en campo que activa los rayos de Beidou"
    }
   ],
-  "hNNt7n9Wknqb": [
+  "durin,emilie,ganyu,nicole": [
    {
     "member": "emilie",
     "action": "E",
@@ -6983,7 +6983,7 @@
     "note": "Lluvia de hielo, solo en una de cada dos rotaciones"
    }
   ],
-  "JbmNbJPrHfhP": [
+  "escoffier,furina,ganyu,shenhe": [
    {
     "member": "furina",
     "action": "E Q",
@@ -7015,7 +7015,7 @@
     "note": "Flechas cargadas: daño principal"
    }
   ],
-  "RqJncdBNLCQ6": [
+  "chevreuse,clorinde,kujousara,thoma": [
    {
     "member": "thoma",
     "action": "E Q",
@@ -7042,7 +7042,7 @@
     "note": "DPS principal en campo"
    }
   ],
-  "fLgFQhH9Hphf": [
+  "clorinde,fischl,nahida,thoma": [
    {
     "member": "nahida",
     "action": "E",
@@ -7074,7 +7074,7 @@
     "note": "Cierra la rotación"
    }
   ],
-  "R6DD9kttq6pj": [
+  "aloy,bennett,rosaria,xiangling": [
    {
     "member": "aloy",
     "action": "E",
@@ -7101,7 +7101,7 @@
     "note": "Ataca y suelta su Definitiva"
    }
   ],
-  "kT9KKRQHrPJm": [
+  "aloy,escoffier,furina,skirk": [
    {
     "member": "furina",
     "action": "E Q",
@@ -7128,7 +7128,7 @@
     "note": "DPS principal en campo"
    }
   ],
-  "LtncqKF9H7Cf": [
+  "escoffier,furina,layla,skirk": [
    {
     "member": "furina",
     "action": "E Q",
@@ -7160,7 +7160,7 @@
     "note": "DPS principal protegida por el escudo"
    }
   ],
-  "bhq6tTnrbnc6": [
+  "bennett,citlali,layla,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -7187,7 +7187,7 @@
     "note": "DPS principal derritiendo el Cryo"
    }
   ],
-  "MrKtGrnkKqcL": [
+  "durin,nicole,wriothesley,xilonen": [
    {
     "member": "nicole",
     "action": "E",
@@ -7219,7 +7219,7 @@
     "note": "Solo si tiene la energía llena"
    }
   ],
-  "DPG7nH8rPtHQ": [
+  "escoffier,furina,wriothesley,yelan": [
    {
     "member": "furina",
     "action": "E Q",
@@ -7251,7 +7251,7 @@
     "note": "Cada dos rotaciones"
    }
   ],
-  "QcBcTHbcGWf9": [
+  "chevreuse,clorinde,durin,fischl": [
    {
     "member": "fischl",
     "action": "E",
@@ -7283,7 +7283,7 @@
     "note": "Cierra con su Definitiva"
    }
   ],
-  "RCTrjtP8rNQt": [
+  "clorinde,columbina,durin,ineffa": [
    {
     "member": "columbina",
     "action": "E",
@@ -7310,7 +7310,7 @@
     "note": "Cierra con su Definitiva"
    }
   ],
-  "kqm-c7247e22-5793-4797-98a9-21065318de3b": [
+  "columbina,ineffa,jahoda,lauma": [
    {
     "member": "lauma",
     "action": "E Q",
@@ -7337,7 +7337,7 @@
     "note": "Vuelve a mitad para generar más energía"
    }
   ],
-  "gdbJLcc8BGFN": [
+  "furina,jean,neuvillette,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -7379,7 +7379,7 @@
     "note": "Aprovecha el debilitamiento con más rayos"
    }
   ],
-  "fFJqbFnwBbTf": [
+  "citlali,furina,jean,neuvillette": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -7421,7 +7421,7 @@
     "note": "Remata con rayos cargados"
    }
   ],
-  "Mhz7Fh7fc98H": [
+  "durin,faruzan,nicole,xiao": [
    {
     "member": "faruzan",
     "action": "Q",
@@ -7453,7 +7453,7 @@
     "note": "Salta y cae sin parar: aquí está su daño"
    }
   ],
-  "9BkBnrdF7GKm": [
+  "faruzan,nicole,xianyun,xiao": [
    {
     "member": "faruzan",
     "action": "Q",
@@ -7485,7 +7485,7 @@
     "note": "Encadena caídas mientras dura la Definitiva"
    }
   ],
-  "MnLmhhkPgJgM": [
+  "diona,escoffier,furina,skirk": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -7517,7 +7517,7 @@
     "note": "Combos de básicos: el daño principal"
    }
   ],
-  "JRLrhkQDpgk8": [
+  "bennett,citlali,diona,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -7554,7 +7554,7 @@
     "note": "Cargados que derriten el hielo"
    }
   ],
-  "cWHJGQD6KNL7": [
+  "chevreuse,durin,nicole,raiden": [
    {
     "member": "raiden",
     "action": "E",
@@ -7586,7 +7586,7 @@
     "note": "Combos con espada que recargan al equipo"
    }
   ],
-  "crQPFDNczRjC": [
+  "arlecchino,bennett,xilonen,yunjin": [
    {
     "member": "arlecchino",
     "action": "E",
@@ -7618,7 +7618,7 @@
     "note": "Básicos potenciados: el daño del equipo"
    }
   ],
-  "CPBQHmqKbHdJ": [
+  "clorinde,fischl,xilonen,yunjin": [
    {
     "member": "xilonen",
     "action": "E + N2",
@@ -7650,7 +7650,7 @@
     "note": "Definitiva (alterna turnos con la de Xilonen)"
    }
   ],
-  "M8dHqNTHtRmm": [
+  "charlotte,escoffier,furina,skirk": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -7682,7 +7682,7 @@
     "note": "Combos de básicos: el daño principal"
    }
   ],
-  "hbw8cWL8tChn": [
+  "bennett,charlotte,citlali,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -7714,7 +7714,7 @@
     "note": "Cargados que derriten el hielo"
    }
   ],
-  "8ddhdFMntfJg": [
+  "citlali,escoffier,furina,skirk": [
    {
     "member": "furina",
     "action": "E",
@@ -7746,7 +7746,7 @@
     "note": "Combos de básicos: el daño principal"
    }
   ],
-  "FzcfMQJmQw6j": [
+  "bennett,citlali,escoffier,mavuika": [
    {
     "member": "escoffier",
     "action": "E",
@@ -7778,7 +7778,7 @@
     "note": "Cargados en moto: el daño principal"
    }
   ],
-  "kqm-6629e708-0769-43d4-a462-910d9f5794a1": [
+  "columbina,gorou,illuga,zibai": [
    {
     "member": "columbina",
     "action": "E",
@@ -7810,7 +7810,7 @@
     "note": "Definitiva dentro del combo cuando esté lista"
    }
   ],
-  "kqm-ce7bb7fb-2d04-44c9-add9-23753616e240": [
+  "chiori,columbina,illuga,zibai": [
    {
     "member": "columbina",
     "action": "E",
@@ -7842,7 +7842,7 @@
     "note": "Definitiva cuando esté disponible"
    }
   ],
-  "LwL8TfWnN6Qz": [
+  "alhaitham,fischl,lisa,nahida": [
    {
     "member": "fischl",
     "action": "E",
@@ -7874,7 +7874,7 @@
     "note": "Refresca Electro antes de volver al DPS principal"
    }
   ],
-  "FtzDCgdhcTqH": [
+  "furina,lisa,neuvillette,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -7906,7 +7906,7 @@
     "note": "Ataques cargados: aquí está el daño principal"
    }
   ],
-  "p69Qzh9Lj9L9": [
+  "bennett,mavuika,ningguang,xilonen": [
    {
     "member": "xilonen",
     "action": "E + 2N",
@@ -7938,7 +7938,7 @@
     "note": "Definitiva y combo básico + cargado: su gran daño"
    }
   ],
-  "WJq9qcfdfd8C": [
+  "bennett,furina,navia,ningguang": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -7970,7 +7970,7 @@
     "note": "Remata con la Definitiva y ataque cargado"
    }
   ],
-  "nqJBpqKFzjnC": [
+  "escoffier,furina,mona,skirk": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -7997,7 +7997,7 @@
     "note": "Daño principal mientras dura la marca de Mona"
    }
   ],
-  "JtRCnhJTwGqh": [
+  "mavuika,mona,mualani,sucrose": [
    {
     "member": "mona",
     "action": "N + E",
@@ -8024,7 +8024,7 @@
     "note": "Surfea y muerde: el daño principal"
    }
   ],
-  "HgTDB9JWg6tT": [
+  "furina,neuvillette,sayu,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -8061,7 +8061,7 @@
     "note": "Recoge energía y prepara la siguiente rotación"
    }
   ],
-  "MjrGKqkPWRK7": [
+  "durin,lyney,nicole,sayu": [
    {
     "member": "nicole",
     "action": "Q + E",
@@ -8088,7 +8088,7 @@
     "note": "Definitiva y detona con la habilidad"
    }
   ],
-  "WLCCDPDMPhPP": [
+  "columbina,kuki,lauma,nahida": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -8115,7 +8115,7 @@
     "note": "Ataques cargados: el daño principal"
    }
   ],
-  "jnzbqRQtbk9q": [
+  "alhaitham,furina,kuki,lauma": [
    {
     "member": "lauma",
     "action": "E + Q",
@@ -8147,7 +8147,7 @@
     "note": "Definitiva y recupera espejos"
    }
   ],
-  "BWdzkwfD6HkF": [
+  "alhaitham,raiden,xingqiu,yaoyao": [
    {
     "member": "yaoyao",
     "action": "E",
@@ -8174,7 +8174,7 @@
     "note": "Ataca como DPS principal"
    }
   ],
-  "WF9GLbdtRzTP": [
+  "nahida,raiden,xingqiu,yaoyao": [
    {
     "member": "xingqiu",
     "action": "E + Q",
@@ -8196,7 +8196,7 @@
     "note": "Ataques Electro que detonan las semillas"
    }
   ],
-  "t8BrTMfrd6Dn": [
+  "columbina,furina,ineffa,lauma": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -8228,7 +8228,7 @@
     "note": "Vuelve a usar E cuando esté disponible"
    }
   ],
-  "MfdfGmN8pwKG": [
+  "bennett,durin,kinich,nicole": [
    {
     "member": "nicole",
     "action": "E + Q",
@@ -8260,7 +8260,7 @@
     "note": "Definitiva justo tras un cañonazo"
    }
   ],
-  "C9jwQ8jjfk67": [
+  "columbina,ifa,ineffa,ororon": [
    {
     "member": "columbina",
     "action": "E + Q",
@@ -8292,7 +8292,7 @@
     "note": "Disparos cargados repetidos: daño y curación"
    }
   ],
-  "MGdT7WCjL8kP": [
+  "durin,faruzan,ifa,nicole": [
    {
     "member": "faruzan",
     "action": "Q",
@@ -8324,7 +8324,7 @@
     "note": "Cierra la rotación con la Definitiva"
    }
   ],
-  "kqm-98ec24cb-ab73-4027-9c04-4c25b3c93f7b": [
+  "aino,alyosha,flins,jahoda": [
    {
     "member": "aino",
     "action": "E + Q",
@@ -8351,7 +8351,7 @@
     "note": "Cierra la rotación y prepara la siguiente"
    }
   ],
-  "kqm-532f5039-9a51-452f-89b7-ff3546ce6967": [
+  "odette,prune,traveler,varka": [
    {
     "member": "odette",
     "action": "E",
@@ -8383,7 +8383,7 @@
     "note": "Alterna básicos, cargados y habilidad"
    }
   ],
-  "kqm-f0943714-bda6-4cb1-886d-8cd06ecc8f4c": [
+  "chasca,escoffier,odette,traveler": [
    {
     "member": "escoffier",
     "action": "E",
@@ -8415,7 +8415,7 @@
     "note": "Lanza la Definitiva si tiene energía llena"
    }
   ],
-  "HDLdh896fgWK": [
+  "bennett,furina,klee,yelan": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -8452,7 +8452,7 @@
     "note": "Recarga y mantiene Hydro"
    }
   ],
-  "RnwbDdh6bM8n": [
+  "furina,klee,xilonen,yelan": [
    {
     "member": "xilonen",
     "action": "E, Q",
@@ -8484,7 +8484,7 @@
     "note": "Remata con cargados vaporizados"
    }
   ],
-  "dmBqRwbC9TF8": [
+  "fischl,keqing,nahida,sucrose": [
    {
     "member": "nahida",
     "action": "E, Q",
@@ -8511,7 +8511,7 @@
     "note": "Básico y cargado repetido: su daño principal"
    }
   ],
-  "HNjNGg6DR7kP": [
+  "chevreuse,keqing,mavuika,ororon": [
    {
     "member": "ororon",
     "action": "Q, E",
@@ -8543,7 +8543,7 @@
     "note": "Vuelve a usar la habilidad y remata"
    }
   ],
-  "BfcNpLHjnjqb": [
+  "furina,sangonomiyakokomi,xilonen,yelan": [
    {
     "member": "furina",
     "action": "E",
@@ -8575,7 +8575,7 @@
     "note": "Entra en campo: básicos con su Definitiva"
    }
   ],
-  "JchNjPwTCmhb": [
+  "escoffier,furina,sangonomiyakokomi,yelan": [
    {
     "member": "escoffier",
     "action": "E",
@@ -8607,7 +8607,7 @@
     "note": "Ataca potenciada y refresca la medusa"
    }
   ],
-  "DKwGzQCDtjRp": [
+  "citlali,escoffier,furina,kamisatoayato": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -8639,7 +8639,7 @@
     "note": "Segunda tanda de ataques potenciados"
    }
   ],
-  "nnPTctLN8JHz": [
+  "columbina,ineffa,kamisatoayato,lauma": [
    {
     "member": "lauma",
     "action": "E, Q",
@@ -8671,7 +8671,7 @@
     "note": "Segunda tanda de ataques"
    }
   ],
-  "R7jpPw9fFQRD": [
+  "alhaitham,ineffa,lauma,xingqiu": [
    {
     "member": "lauma",
     "action": "E",
@@ -8708,7 +8708,7 @@
     "note": "Recupera espejos y sigue atacando"
    }
   ],
-  "9LFLLKhWwgHm": [
+  "bennett,chevreuse,mavuika,ororon": [
    {
     "member": "ororon",
     "action": "E, Q",
@@ -8735,7 +8735,7 @@
     "note": "La DPS principal descarga su daño"
    }
   ],
-  "bpDgLhHJWkM6": [
+  "chevreuse,mavuika,ororon,varesa": [
    {
     "member": "chevreuse",
     "action": "Q, E (mantener)",
@@ -8762,7 +8762,7 @@
     "note": "Segunda DPS: ataques en picado"
    }
   ],
-  "cMqTFgTptP6W": [
+  "mavuika,mualani,sucrose,xilonen": [
    {
     "member": "xilonen",
     "action": "E",
@@ -8799,7 +8799,7 @@
     "note": "Otra tanda de mordiscos"
    }
   ],
-  "wdWgfTPhWk77": [
+  "escoffier,furina,shenhe,skirk": [
    {
     "member": "furina",
     "action": "E",
@@ -8836,7 +8836,7 @@
     "note": "Sigue atacando hasta que acabe el modo"
    }
   ],
-  "KFq9TgbqjWzL": [
+  "durin,nicole,prune,varka": [
    {
     "member": "durin",
     "action": "E, E, Q",
@@ -8873,7 +8873,7 @@
     "note": "Repite y remata"
    }
   ],
-  "6wgdRChgFgkq": [
+  "barbara,columbina,ineffa,lauma": [
    {
     "member": "columbina",
     "action": "Q, E",
@@ -8910,7 +8910,7 @@
     "note": "Sigue atacando hasta que recargue su E"
    }
   ],
-  "r787NkP6JdTb": [
+  "barbara,mualani,sucrose,xiangling": [
    {
     "member": "barbara",
     "action": "E",
@@ -8932,7 +8932,7 @@
     "note": "Acumula 3 cargas y muerde: es el daño principal"
    }
   ],
-  "MRTFmLBb7cMM": [
+  "citlali,mavuika,xilonen,zhongli": [
    {
     "member": "mavuika",
     "action": "E, N",
@@ -8959,7 +8959,7 @@
     "note": "Gran golpe y cargados en la moto, protegida por el escudo"
    }
   ],
-  "kqm-dc01262f-524e-4583-8f1c-dab6dc47f48e": [
+  "columbina,illuga,navia,zhongli": [
    {
     "member": "zhongli",
     "action": "E (mantener), N",
@@ -8996,7 +8996,7 @@
     "note": "Segundo disparo de metralla"
    }
   ],
-  "9zWMHGPjfbdB": [
+  "citlali,mavuika,nicole,sucrose": [
    {
     "member": "mavuika",
     "action": "E, N",
@@ -9023,7 +9023,7 @@
     "note": "Definitiva y cargados en la moto"
    }
   ],
-  "RwzfgtngJjkJ": [
+  "columbina,furina,gorou,noelle": [
    {
     "member": "columbina",
     "action": "E, Q",
@@ -9055,7 +9055,7 @@
     "note": "Termina su turno de básicos"
    }
   ],
-  "wztH7krjDNbb": [
+  "clorinde,collei,fischl,kazuha": [
    {
     "member": "kazuha",
     "action": "E, caída",
@@ -9087,7 +9087,7 @@
     "note": "Turno principal de daño con intensificación"
    }
   ],
-  "f6qJbQfwLwwc": [
+  "collei,kuki,nahida,xingqiu": [
    {
     "member": "nahida",
     "action": "E, Q",
@@ -9124,7 +9124,7 @@
     "note": "Sigue atacando hasta reiniciar"
    }
   ],
-  "9LnFLh9MNqQH": [
+  "bennett,citlali,dehya,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -9146,7 +9146,7 @@
     "note": "Daño principal; Dehya no necesita salir al campo"
    }
   ],
-  "jkbhBhkGpjNp": [
+  "dehya,furina,kazuha,neuvillette": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -9178,7 +9178,7 @@
     "note": "Daño principal con ataques cargados"
    }
   ],
-  "wNHmwLJH6RKJ": [
+  "columbina,ineffa,navia,xilonen": [
    {
     "member": "ineffa",
     "action": "E",
@@ -9210,7 +9210,7 @@
     "note": "Segundo disparo; usa la tercera E si está lista"
    }
   ],
-  "fwbB8bfgR6PD": [
+  "columbina,furina,navia,xilonen": [
    {
     "member": "xilonen",
     "action": "Q",
@@ -9252,7 +9252,7 @@
     "note": "Segundo disparo"
    }
   ],
-  "kNgftcWMgtfT": [
+  "bennett,citlali,mavuika,xilonen": [
    {
     "member": "mavuika",
     "action": "E (mantener)",
@@ -9279,7 +9279,7 @@
     "note": "Daño principal en la moto"
    }
   ],
-  "Mt7LWKrdWQFk": [
+  "dahlia,escoffier,furina,skirk": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -9301,7 +9301,7 @@
     "note": "Turno principal de daño"
    }
   ],
-  "MjqBJjtCpBdT": [
+  "columbina,dahlia,ineffa,lauma": [
    {
     "member": "columbina",
     "action": "Q, E",
@@ -9338,7 +9338,7 @@
     "note": "Termina el daño"
    }
   ],
-  "CMTnCprkTfrL": [
+  "bennett,kaeya,mavuika,xilonen": [
    {
     "member": "mavuika",
     "action": "E",
@@ -9370,7 +9370,7 @@
     "note": "Cargados que derriten sobre el Cryo"
    }
   ],
-  "rJqq7LnwqGtp": [
+  "bennett,citlali,kaeya,mavuika": [
    {
     "member": "mavuika",
     "action": "E",
@@ -9397,7 +9397,7 @@
     "note": "Descarga todo el daño derritiendo"
    }
   ],
-  "zNTLKdDb9tGC": [
+  "columbina,durin,fischl,ineffa": [
    {
     "member": "fischl",
     "action": "E",
@@ -9429,7 +9429,7 @@
     "note": "Se queda en campo atacando"
    }
   ],
-  "rgrtwMCg7FF6": [
+  "columbina,durin,fischl,flins": [
    {
     "member": "fischl",
     "action": "E",
@@ -9456,7 +9456,7 @@
     "note": "DPS principal: combos y ráfagas Lunares"
    }
   ],
-  "kfgzk9DLhJ7q": [
+  "bennett,kinich,ororon,xinyan": [
    {
     "member": "ororon",
     "action": "E, Q",
@@ -9478,7 +9478,7 @@
     "note": "DPS principal: dispara su cañón"
    }
   ],
-  "rCTqjbcz7fH8": [
+  "chevreuse,clorinde,fischl,xinyan": [
    {
     "member": "chevreuse",
     "action": "Q, E (mantener)",
@@ -9505,7 +9505,7 @@
     "note": "Remata con la Definitiva"
    }
   ],
-  "7KDWzpphmLmm": [
+  "chevreuse,kujousara,mavuika,varesa": [
    {
     "member": "chevreuse",
     "action": "Q, E (mantener)",
@@ -9537,7 +9537,7 @@
     "note": "Sigue con sus combos de caída"
    }
   ],
-  "bQQwFgbm8JRc": [
+  "chevreuse,clorinde,kujousara,mavuika": [
    {
     "member": "kujousara",
     "action": "E",
@@ -9564,7 +9564,7 @@
     "note": "DPS principal con el ATQ aumentado"
    }
   ],
-  "QdNGpnCDLjHL": [
+  "dori,furina,kazuha,neuvillette": [
    {
     "member": "furina",
     "action": "E",
@@ -9591,7 +9591,7 @@
     "note": "DPS principal: chorros cargados"
    }
   ],
-  "hbrM87WTW78p": [
+  "dori,durin,fischl,nahida": [
    {
     "member": "fischl",
     "action": "E",
@@ -9618,7 +9618,7 @@
     "note": "Repite su habilidad en cuanto esté lista"
    }
   ],
-  "LMQFDTQW9QQQ": [
+  "escoffier,furina,mika,skirk": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -9645,7 +9645,7 @@
     "note": "Remata"
    }
   ],
-  "HnKwNJ8gm7QM": [
+  "escoffier,mika,skirk,yelan": [
    {
     "member": "escoffier",
     "action": "E, Q",
@@ -9667,7 +9667,7 @@
     "note": "DPS principal en su forma potenciada"
    }
   ],
-  "KGfqJNgkLKkn": [
+  "bennett,columbina,gaming,ineffa": [
    {
     "member": "ineffa",
     "action": "E",
@@ -9694,7 +9694,7 @@
     "note": "Su daño fuerte: caídas que evaporan"
    }
   ],
-  "JnDMB8gPQwLp": [
+  "bennett,furina,gaming,xilonen": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -9721,7 +9721,7 @@
     "note": "Repite caídas evaporadas esquivando hacia Man Chai"
    }
   ],
-  "RkDMHnRjRFCr": [
+  "chasca,columbina,ineffa,mavuika": [
    {
     "member": "ineffa",
     "action": "E",
@@ -9753,7 +9753,7 @@
     "note": "Lanza su Definitiva cada 2 rotaciones"
    }
   ],
-  "6M7jDKpqmhNm": [
+  "chasca,columbina,ineffa,ororon": [
    {
     "member": "columbina",
     "action": "E, Q",
@@ -9785,7 +9785,7 @@
     "note": "Definitiva cuando esté disponible"
    }
   ],
-  "DMKpmgFK7zpc": [
+  "bennett,diluc,furina,xianyun": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -9817,7 +9817,7 @@
     "note": "Aquí está el grueso del daño: salta y cae repetidamente"
    }
   ],
-  "RhNgfPPw79j9": [
+  "bennett,citlali,diluc,xianyun": [
    {
     "member": "diluc",
     "action": "E",
@@ -9849,7 +9849,7 @@
     "note": "Cierra el turno y genera energía"
    }
   ],
-  "TnLTzcKcHptH": [
+  "escoffier,furina,rosaria,skirk": [
    {
     "member": "furina",
     "action": "E + Q",
@@ -9876,7 +9876,7 @@
     "note": "Combos de básicos: daño principal (usa Q según energía)"
    }
   ],
-  "cTGL6qMGgTdB": [
+  "bennett,mavuika,rosaria,xilonen": [
    {
     "member": "bennett",
     "action": "E + Q",
@@ -9908,7 +9908,7 @@
     "note": "Termina el turno y reinicia su habilidad"
    }
   ],
-  "RbwfzgQmJp6q": [
+  "aratakiitto,furina,xilonen,yelan": [
    {
     "member": "xilonen",
     "action": "Q + E",
@@ -9940,7 +9940,7 @@
     "note": "Sigue acumulando cargas y remata el turno"
    }
   ],
-  "gr6hCKdCDT7m": [
+  "furina,kuki,nahida,tighnari": [
    {
     "member": "kuki",
     "action": "E",
@@ -9972,7 +9972,7 @@
     "note": "Mantiene los núcleos mientras se recargan habilidades"
    }
   ],
-  "p8wq8NbGBtQh": [
+  "fischl,kaveh,raiden,xingqiu": [
    {
     "member": "xingqiu",
     "action": "E + Q",
@@ -10004,7 +10004,7 @@
     "note": "Renueva a Oz si está disponible"
    }
   ],
-  "fBgqpCwhrjMd": [
+  "bennett,citlali,gaming,xianyun": [
    {
     "member": "xianyun",
     "action": "E + picado + Q",
@@ -10031,7 +10031,7 @@
     "note": "Encadena picados: aquí está el daño"
    }
   ],
-  "QjmdtjhwdwJB": [
+  "chevreuse,durin,nicole,razor": [
    {
     "member": "razor",
     "action": "E",
@@ -10063,7 +10063,7 @@
     "note": "Fase de daño: combos de básicos y Elemental"
    }
   ],
-  "f7bwCrWTJPwN": [
+  "columbina,durin,ineffa,razor": [
    {
     "member": "ineffa",
     "action": "E → Q",
@@ -10090,7 +10090,7 @@
     "note": "Fase de daño en campo"
    }
   ],
-  "jn8qcb8TjjqK": [
+  "bennett,kazuha,tartaglia,xiangling": [
    {
     "member": "tartaglia",
     "action": "E → N1",
@@ -10122,7 +10122,7 @@
     "note": "Fase de daño: termina la postura antes de que alargue la recarga"
    }
   ],
-  "T6qDJn7HQFW7": [
+  "columbina,hutao,ineffa,yelan": [
    {
     "member": "ineffa",
     "action": "E",
@@ -10154,7 +10154,7 @@
     "note": "Definitiva al final si está lista"
    }
   ],
-  "zmRgFTFHPDWz": [
+  "furina,hutao,xilonen,yelan": [
    {
     "member": "furina",
     "action": "E → Q",
@@ -10176,7 +10176,7 @@
     "note": "Cargados con Vaporizado mientras dura su estado"
    }
   ],
-  "tJTN9LJLpWfg": [
+  "chevreuse,clorinde,mavuika,yaemiko": [
    {
     "member": "yaemiko",
     "action": "3 × E",
@@ -10203,7 +10203,7 @@
     "note": "Fase de daño mientras los tótems atacan"
    }
   ],
-  "6JHq6DKpfFwP": [
+  "fischl,nahida,sucrose,yaemiko": [
    {
     "member": "nahida",
     "action": "E",
@@ -10230,7 +10230,7 @@
     "note": "Definitiva y vuelve a poner los tótems"
    }
   ],
-  "7PwbHQWCq87t": [
+  "kirara,nahida,nilou,yelan": [
    {
     "member": "nilou",
     "action": "E → N → N",
@@ -10257,7 +10257,7 @@
     "note": "Ataca en campo para generar núcleos"
    }
   ],
-  "qFTNmpnDbjNj": [
+  "baizhu,furina,nilou,yelan": [
    {
     "member": "nilou",
     "action": "E → N → N",
@@ -10284,7 +10284,7 @@
     "note": "Conductor: genera núcleos sin parar"
    }
   ],
-  "BWCmJCMqJQLT": [
+  "baizhu,raiden,xingqiu,yelan": [
    {
     "member": "baizhu",
     "action": "E → Q",
@@ -10311,7 +10311,7 @@
     "note": "Sigue en campo generando núcleos y curando"
    }
   ],
-  "K6rbGjbhjLRc": [
+  "baizhu,furina,kazuha,neuvillette": [
    {
     "member": "baizhu",
     "action": "E → Q",
@@ -10333,7 +10333,7 @@
     "note": "Fase de daño con rayos cargados"
    }
   ],
-  "kPGmfRmFMTcB": [
+  "chiori,furina,neuvillette,xilonen": [
    {
     "member": "chiori",
     "action": "2 × E",
@@ -10355,7 +10355,7 @@
     "note": "Recoge el fragmento y hace el daño principal"
    }
   ],
-  "kt6N6pCT8ndw": [
+  "furina,neuvillette,prune,xilonen": [
    {
     "member": "prune",
     "action": "E → Q",
@@ -10377,7 +10377,7 @@
     "note": "Fase de daño principal"
    }
   ],
-  "D77GHppkfQPD": [
+  "amber,bennett,lynette,lyney": [
    {
     "member": "amber",
     "action": "E",
@@ -10404,7 +10404,7 @@
     "note": "Lyney hace el daño principal con disparos cargados"
    }
   ],
-  "JLPQHzdNJpDB": [
+  "amber,furina,gaming,xianyun": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -10426,7 +10426,7 @@
     "note": "Gaming encadena ataques en picado: es el daño principal"
    }
   ],
-  "wHGjjrq7QgbN": [
+  "columbina,ineffa,noelle,xilonen": [
    {
     "member": "ineffa",
     "action": "E",
@@ -10458,7 +10458,7 @@
     "note": "Sigue atacando mientras dura su Definitiva"
    }
   ],
-  "8mHRcnbztwKw": [
+  "columbina,furina,noelle,xilonen": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -10490,7 +10490,7 @@
     "note": "Termina la ventana de ataques básicos"
    }
   ],
-  "KWjBm7zFQMjf": [
+  "bennett,citlali,kazuha,mavuika": [
    {
     "member": "mavuika",
     "action": "E, N1",
@@ -10522,7 +10522,7 @@
     "note": "Ataques cargados en moto: daño principal"
    }
   ],
-  "QzbhDQnc9Mb6": [
+  "arlecchino,durin,kazuha,nicole": [
    {
     "member": "nicole",
     "action": "E, Q",
@@ -10559,7 +10559,7 @@
     "note": "Remata con básicos infundidos"
    }
   ],
-  "7qrhrbqBKQP9": [
+  "furina,neuvillette,shikanoinheizou,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -10596,7 +10596,7 @@
     "note": "Termina los cargados"
    }
   ],
-  "rDKQhqmhG6dJ": [
+  "clorinde,fischl,nahida,shikanoinheizou": [
    {
     "member": "fischl",
     "action": "E / Q",
@@ -10623,7 +10623,7 @@
     "note": "Refresca la reducción de resistencia"
    }
   ],
-  "GKP8RnDdjzq9": [
+  "cyno,fischl,nahida,xingqiu": [
    {
     "member": "fischl",
     "action": "N, E",
@@ -10650,7 +10650,7 @@
     "note": "Entra en su forma y detona los núcleos"
    }
   ],
-  "cNGqFd8pBcmF": [
+  "chevreuse,cyno,durin,fischl": [
    {
     "member": "fischl",
     "action": "E",
@@ -10677,7 +10677,7 @@
     "note": "Alarga su forma usando E cuando esté disponible"
    }
   ],
-  "zqgJpjqTCBHm": [
+  "furina,lynette,neuvillette,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -10714,7 +10714,7 @@
     "note": "Cierra la rotación"
    }
   ],
-  "FmbLb8TcpzkJ": [
+  "bennett,citlali,lynette,mavuika": [
    {
     "member": "mavuika",
     "action": "E (mantener)",
@@ -10746,7 +10746,7 @@
     "note": "Definitiva y cargados: daño principal"
    }
   ],
-  "LFN8jdKHpF7H": [
+  "escoffier,furina,sigewinne,skirk": [
    {
     "member": "furina",
     "action": "E, Q",
@@ -10768,7 +10768,7 @@
     "note": "Daño principal Cryo con su combo"
    }
   ],
-  "HPd96KgkGzqf": [
+  "furina,neuvillette,sigewinne,xilonen": [
    {
     "member": "neuvillette",
     "action": "E",
@@ -10800,7 +10800,7 @@
     "note": "Daño principal"
    }
   ],
-  "D8RCGKJR8tM6": [
+  "aino,columbina,ineffa,lauma": [
    {
     "member": "columbina",
     "action": "E, Q",
@@ -10832,7 +10832,7 @@
     "note": "Entra un momento para activar de nuevo Favonius"
    }
   ],
-  "gQM6K6KWbwbk": [
+  "aino,flins,ineffa,sucrose": [
    {
     "member": "ineffa",
     "action": "E",
@@ -10853,803 +10853,553 @@
     "action": "E, N1, Q",
     "note": "Daño principal Lunar-Electro"
    }
+  ],
+  "odette,traveler,vesna,vodyanitsa": [
+   {
+    "member": "vodyanitsa",
+    "action": "E, Q",
+    "note": "Prepara mejoras, Hydro y curación"
+   },
+   {
+    "member": "odette",
+    "action": "E, Q",
+    "note": "Aplica Cryo y potencia al equipo"
+   },
+   {
+    "member": "traveler",
+    "action": "E, Q",
+    "note": "Más Cryo fuera de campo"
+   },
+   {
+    "member": "vesna",
+    "action": "E",
+    "note": "Gasta la esencia en dos espadas potenciadas; no la cambies"
+   },
+   {
+    "member": "vesna",
+    "action": "Q",
+    "note": "Definitiva en cuanto tenga energía"
+   },
+   {
+    "member": "vesna",
+    "action": "N3, C, E",
+    "note": "Recarga esencia y repite hasta 5 habilidades potenciadas"
+   }
+  ],
+  "aino,lauma,nahida,nefer": [
+   {
+    "member": "nahida",
+    "action": "E, Q",
+    "note": "Aplica Dendro y sube la Maestría"
+   },
+   {
+    "member": "aino",
+    "action": "E, Q",
+    "note": "Aplica Hydro de forma continua"
+   },
+   {
+    "member": "lauma",
+    "action": "E, Q",
+    "note": "Potencia la Floración Lunar"
+   },
+   {
+    "member": "nefer",
+    "action": "E",
+    "note": "Entra en Danza Sombría"
+   },
+   {
+    "member": "nefer",
+    "action": "3 × C con dash",
+    "note": "Daño principal; cancela con dash"
+   },
+   {
+    "member": "nefer",
+    "action": "E, 3 × C, Q",
+    "note": "Segunda carga y Definitiva"
+   }
+  ],
+  "furina,ineffa,lauma,nefer": [
+   {
+    "member": "ineffa",
+    "action": "E",
+    "note": "Escudo y apoyo fuera del campo"
+   },
+   {
+    "member": "furina",
+    "action": "E, Q",
+    "note": "Aplica Hydro y sube el daño"
+   },
+   {
+    "member": "lauma",
+    "action": "E, Q",
+    "note": "Potencia la Floración Lunar"
+   },
+   {
+    "member": "nefer",
+    "action": "E, 3 × C, E, 3 × C, Q",
+    "note": "Daño principal sin cambiar de personaje"
+   }
+  ],
+  "mitya,odette,valeriy,yaemiko": [
+   {
+    "member": "odette",
+    "action": "E, Q",
+    "note": "Aplica Cryo y apoya"
+   },
+   {
+    "member": "valeriy",
+    "action": "E, Q",
+    "note": "Apoyo antes de que entre Mitya"
+   },
+   {
+    "member": "yaemiko",
+    "action": "E",
+    "note": "Torretas Electro para las reacciones"
+   },
+   {
+    "member": "mitya",
+    "action": "E (mantener)",
+    "note": "Activa el modo para pelear en campo"
+   },
+   {
+    "member": "mitya",
+    "action": "C",
+    "note": "Gasta las balizas en detonaciones"
+   },
+   {
+    "member": "mitya",
+    "action": "Q, C",
+    "note": "Definitiva: da más balizas; sigue con cargados"
+   }
+  ],
+  "cyno,mitya,odette,valeriy": [
+   {
+    "member": "valeriy",
+    "action": "E",
+    "note": "Pone escudo y gana Ímpetu"
+   },
+   {
+    "member": "valeriy",
+    "action": "Q",
+    "note": "Bombardeo: el Electro cercano le da más Ímpetu"
+   },
+   {
+    "member": "odette",
+    "action": "E + Q",
+    "note": "Aporta Cryo para la Conducción Estelar"
+   },
+   {
+    "member": "mitya",
+    "action": "E + Q",
+    "note": "Daño Electro secundario"
+   },
+   {
+    "member": "valeriy",
+    "action": "C",
+    "note": "Gasta Ímpetu en su cargado especial"
+   },
+   {
+    "member": "cyno",
+    "action": "Q + N",
+    "note": "Fase de daño principal"
+   }
+  ],
+  "mitya,odette,sucrose,valeriy": [
+   {
+    "member": "valeriy",
+    "action": "E + Q",
+    "note": "Escudo, bombardeo e Ímpetu"
+   },
+   {
+    "member": "odette",
+    "action": "E + Q",
+    "note": "Aporta Cryo para la Conducción Estelar"
+   },
+   {
+    "member": "sucrose",
+    "action": "E + Q",
+    "note": "Agrupa, da Maestría y reduce resistencia"
+   },
+   {
+    "member": "valeriy",
+    "action": "C",
+    "note": "Gasta Ímpetu en su cargado especial"
+   },
+   {
+    "member": "mitya",
+    "action": "E + Q + N",
+    "note": "Fase de daño principal"
+   }
+  ],
+  "furina,iansan,varesa,xianyun": [
+   {
+    "member": "furina",
+    "action": "E Q",
+    "note": "Sube el daño de todo el equipo"
+   },
+   {
+    "member": "iansan",
+    "action": "E C Q",
+    "note": "Activa su bono de ATQ"
+   },
+   {
+    "member": "xianyun",
+    "action": "E Q",
+    "note": "Permite ataques en caída y cura"
+   },
+   {
+    "member": "varesa",
+    "action": "Combo en caída",
+    "note": "DPS principal, al moverse alimenta el bono de Iansán"
+   }
+  ],
+  "bennett,citlali,iansan,mavuika": [
+   {
+    "member": "mavuika",
+    "action": "E (mantener)",
+    "note": "Activa su Pyro fuera de campo"
+   },
+   {
+    "member": "bennett",
+    "action": "E Q",
+    "note": "Campo de curación y ATQ"
+   },
+   {
+    "member": "iansan",
+    "action": "E C Q",
+    "note": "Activa su bono de ATQ"
+   },
+   {
+    "member": "citlali",
+    "action": "E Q",
+    "note": "Aplica Cryo y baja resistencias"
+   },
+   {
+    "member": "mavuika",
+    "action": "Q + C",
+    "note": "DPS principal derritiendo el Cryo"
+   }
+  ],
+  "escoffier,furina,skirk,vodyanitsa": [
+   {
+    "member": "furina",
+    "action": "E Q",
+    "note": "Sube el daño de todo el equipo"
+   },
+   {
+    "member": "escoffier",
+    "action": "E Q",
+    "note": "Cura, aplica Cryo y baja resistencias"
+   },
+   {
+    "member": "vodyanitsa",
+    "action": "E",
+    "note": "Aplica Hydro, cura y potencia (Definitiva opcional)"
+   },
+   {
+    "member": "skirk",
+    "action": "E + Q",
+    "note": "Entra en combate y potencia sus básicos"
+   },
+   {
+    "member": "skirk",
+    "action": "N + C",
+    "note": "DPS principal en campo"
+   }
+  ],
+  "anastasya,odette,vesna,vodyanitsa": [
+   {
+    "member": "vodyanitsa",
+    "action": "E Q",
+    "note": "Aplica Hydro y potencia al equipo"
+   },
+   {
+    "member": "anastasya",
+    "action": "E Q",
+    "note": "Prepara su sello de apoyo"
+   },
+   {
+    "member": "odette",
+    "action": "E",
+    "note": "Usa su habilidad y la especial mientras esté lista"
+   },
+   {
+    "member": "vesna",
+    "action": "E + N + Q",
+    "note": "DPS principal en campo"
+   }
+  ],
+  "furina,kachina,mualani,sigewinne": [
+   {
+    "member": "furina",
+    "action": "E + Q",
+    "note": "Invoca ayudantes y activa el bono de daño"
+   },
+   {
+    "member": "sigewinne",
+    "action": "E",
+    "note": "Cura y sostiene la bonificación de Furina"
+   },
+   {
+    "member": "kachina",
+    "action": "E",
+    "note": "Coloca su taladro, que ataca solo"
+   },
+   {
+    "member": "mualani",
+    "action": "E",
+    "note": "Surfea y marca a los enemigos"
+   },
+   {
+    "member": "mualani",
+    "action": "Q",
+    "note": "Gran golpe de agua"
+   }
+  ],
+  "bennett,kachina,navia,xiangling": [
+   {
+    "member": "navia",
+    "action": "Q",
+    "note": "Deja apoyo de fuego de artillería"
+   },
+   {
+    "member": "kachina",
+    "action": "E + Q",
+    "note": "Coloca el taladro y activa su zona"
+   },
+   {
+    "member": "bennett",
+    "action": "Q + E",
+    "note": "Sube el ATQ y cura"
+   },
+   {
+    "member": "xiangling",
+    "action": "Q + E",
+    "note": "Pyronado que sigue al personaje activo"
+   },
+   {
+    "member": "navia",
+    "action": "E + 4 × N",
+    "note": "Escopetazo y básicos: daño principal"
+   }
+  ],
+  "anastasya,danica,odette,yaemiko": [
+   {
+    "member": "danica",
+    "action": "E",
+    "note": "Deja su ancla Electro atacando fuera del campo"
+   },
+   {
+    "member": "danica",
+    "action": "Q",
+    "note": "Escudo y sube el ATQ del equipo"
+   },
+   {
+    "member": "yaemiko",
+    "action": "E",
+    "note": "Coloca sus tótems Electro"
+   },
+   {
+    "member": "odette",
+    "action": "E",
+    "note": "Aplica Cryo desde fuera del campo"
+   },
+   {
+    "member": "anastasya",
+    "action": "E + Q",
+    "note": "Aprovecha los bonos para pegar fuerte"
+   }
+  ],
+  "anastasya,danica,odette,sandrone": [
+   {
+    "member": "danica",
+    "action": "E + Q",
+    "note": "Ancla Electro, escudo y bono de ATQ"
+   },
+   {
+    "member": "odette",
+    "action": "E",
+    "note": "Aplica Cryo desde fuera del campo"
+   },
+   {
+    "member": "anastasya",
+    "action": "E + Q",
+    "note": "Prepara el daño de reacción"
+   },
+   {
+    "member": "sandrone",
+    "action": "E",
+    "note": "Entra al campo como DPS principal"
+   }
+  ],
+  "alyosha,anastasya,danica,odette": [
+   {
+    "member": "danica",
+    "action": "E",
+    "note": "Invoca su ancla y sale"
+   },
+   {
+    "member": "alyosha",
+    "action": "E, Q",
+    "note": "Aplica Electro y marca al enemigo"
+   },
+   {
+    "member": "odette",
+    "action": "E",
+    "note": "Aplica Cryo"
+   },
+   {
+    "member": "danica",
+    "action": "Q",
+    "note": "Al llenar su medidor: potencia al equipo"
+   },
+   {
+    "member": "anastasya",
+    "action": "E (mantener), Q",
+    "note": "Modo lanza y Definitiva de daño"
+   },
+   {
+    "member": "anastasya",
+    "action": "N",
+    "note": "Ataques Cryo; cambia a aliados al romperse su sello"
+   }
+  ],
+  "citlali,durin,lohen,nicole": [
+   {
+    "member": "nicole",
+    "action": "E, Q",
+    "note": "Coloca sus bonos"
+   },
+   {
+    "member": "citlali",
+    "action": "E, Q",
+    "note": "Escudo, menor resistencia y apoyo al derretido"
+   },
+   {
+    "member": "durin",
+    "action": "E, N, Q",
+    "note": "Deja Pyro fuera del campo"
+   },
+   {
+    "member": "lohen",
+    "action": "E, N",
+    "note": "Daño principal: su E potencia los ataques que derriten"
+   }
+  ],
+  "lohen,mavuika,nicole,xilonen": [
+   {
+    "member": "nicole",
+    "action": "E, Q",
+    "note": "Coloca sus bonos"
+   },
+   {
+    "member": "xilonen",
+    "action": "E",
+    "note": "Reduce la resistencia del enemigo"
+   },
+   {
+    "member": "mavuika",
+    "action": "E, Q",
+    "note": "Aplica Pyro para derretir"
+   },
+   {
+    "member": "lohen",
+    "action": "E, N",
+    "note": "Daño principal Cryo"
+   }
+  ],
+  "columbina,gorou,linnea,zibai": [
+   {
+    "member": "columbina",
+    "action": "E, Q",
+    "note": "Activa las reacciones Lunares"
+   },
+   {
+    "member": "linnea",
+    "action": "E",
+    "note": "Invoca a Lumi, que aplica Geo"
+   },
+   {
+    "member": "gorou",
+    "action": "E, Q",
+    "note": "Sube DEF y daño Geo"
+   },
+   {
+    "member": "zibai",
+    "action": "Combo",
+    "note": "DPS principal: ataca en campo"
+   }
+  ],
+  "columbina,furina,linnea,navia": [
+   {
+    "member": "linnea",
+    "action": "E",
+    "note": "Invoca a Lumi"
+   },
+   {
+    "member": "furina",
+    "action": "E, Q",
+    "note": "Sube el daño de todo el equipo"
+   },
+   {
+    "member": "linnea",
+    "action": "Q",
+    "note": "Cura y renueva a Lumi"
+   },
+   {
+    "member": "columbina",
+    "action": "E, Q",
+    "note": "Activa la Cristalización Lunar"
+   },
+   {
+    "member": "navia",
+    "action": "Q, E",
+    "note": "DPS principal: disparos Geo potentes"
+   }
+  ],
+  "mitya,odette,sandrone,yaemiko": [
+   {
+    "member": "yaemiko",
+    "action": "3 × E",
+    "note": "Planta sus tótems Electro"
+   },
+   {
+    "member": "odette",
+    "action": "2 × E",
+    "note": "Aplica Cryo y activa Estelar-Conducto"
+   },
+   {
+    "member": "mitya",
+    "action": "E, Q",
+    "note": "Apoyo desde fuera del campo"
+   },
+   {
+    "member": "sandrone",
+    "action": "E, C (Q)",
+    "note": "Daño principal: Habilidad y ataques cargados"
+   }
+  ],
+  "odette,qiqi,sandrone,yaemiko": [
+   {
+    "member": "yaemiko",
+    "action": "3 × E",
+    "note": "Planta sus tótems Electro"
+   },
+   {
+    "member": "odette",
+    "action": "2 × E (Q)",
+    "note": "Aplica Cryo; Definitiva si está lista"
+   },
+   {
+    "member": "qiqi",
+    "action": "E",
+    "note": "Cura al equipo"
+   },
+   {
+    "member": "sandrone",
+    "action": "E, C (Q)",
+    "note": "Daño principal; usa la Definitiva cuando puedas"
+   }
   ]
- },
- "webTeams": [
-  {
-   "members": [
-    "vesna",
-    "odette",
-    "traveler",
-    "vodyanitsa"
-   ],
-   "dps": null,
-   "url": "https://allthings.how/vesna-build-guide-best-weapons-artifacts-and-teams-in-genshin-impact/",
-   "rotation": [
-    {
-     "member": "vodyanitsa",
-     "action": "E, Q",
-     "note": "Prepara mejoras, Hydro y curación"
-    },
-    {
-     "member": "odette",
-     "action": "E, Q",
-     "note": "Aplica Cryo y potencia al equipo"
-    },
-    {
-     "member": "traveler",
-     "action": "E, Q",
-     "note": "Más Cryo fuera de campo"
-    },
-    {
-     "member": "vesna",
-     "action": "E",
-     "note": "Gasta la esencia en dos espadas potenciadas; no la cambies"
-    },
-    {
-     "member": "vesna",
-     "action": "Q",
-     "note": "Definitiva en cuanto tenga energía"
-    },
-    {
-     "member": "vesna",
-     "action": "N3, C, E",
-     "note": "Recarga esencia y repite hasta 5 habilidades potenciadas"
-    }
-   ]
-  },
-  {
-   "members": [
-    "nefer",
-    "aino",
-    "lauma",
-    "nahida"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/nefer-quickguide/",
-   "rotation": [
-    {
-     "member": "nahida",
-     "action": "E, Q",
-     "note": "Aplica Dendro y sube la Maestría"
-    },
-    {
-     "member": "aino",
-     "action": "E, Q",
-     "note": "Aplica Hydro de forma continua"
-    },
-    {
-     "member": "lauma",
-     "action": "E, Q",
-     "note": "Potencia la Floración Lunar"
-    },
-    {
-     "member": "nefer",
-     "action": "E",
-     "note": "Entra en Danza Sombría"
-    },
-    {
-     "member": "nefer",
-     "action": "3 × C con dash",
-     "note": "Daño principal; cancela con dash"
-    },
-    {
-     "member": "nefer",
-     "action": "E, 3 × C, Q",
-     "note": "Segunda carga y Definitiva"
-    }
-   ]
-  },
-  {
-   "members": [
-    "nefer",
-    "furina",
-    "lauma",
-    "ineffa"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/nefer-quickguide/",
-   "rotation": [
-    {
-     "member": "ineffa",
-     "action": "E",
-     "note": "Escudo y apoyo fuera del campo"
-    },
-    {
-     "member": "furina",
-     "action": "E, Q",
-     "note": "Aplica Hydro y sube el daño"
-    },
-    {
-     "member": "lauma",
-     "action": "E, Q",
-     "note": "Potencia la Floración Lunar"
-    },
-    {
-     "member": "nefer",
-     "action": "E, 3 × C, E, 3 × C, Q",
-     "note": "Daño principal sin cambiar de personaje"
-    }
-   ]
-  },
-  {
-   "members": [
-    "mitya",
-    "odette",
-    "yaemiko",
-    "valeriy"
-   ],
-   "dps": null,
-   "url": "https://gamewith.net/genshin-impact/article/show/76475",
-   "rotation": [
-    {
-     "member": "odette",
-     "action": "E, Q",
-     "note": "Aplica Cryo y apoya"
-    },
-    {
-     "member": "valeriy",
-     "action": "E, Q",
-     "note": "Apoyo antes de que entre Mitya"
-    },
-    {
-     "member": "yaemiko",
-     "action": "E",
-     "note": "Torretas Electro para las reacciones"
-    },
-    {
-     "member": "mitya",
-     "action": "E (mantener)",
-     "note": "Activa el modo para pelear en campo"
-    },
-    {
-     "member": "mitya",
-     "action": "C",
-     "note": "Gasta las balizas en detonaciones"
-    },
-    {
-     "member": "mitya",
-     "action": "Q, C",
-     "note": "Definitiva: da más balizas; sigue con cargados"
-    }
-   ]
-  },
-  {
-   "members": [
-    "cyno",
-    "mitya",
-    "odette",
-    "valeriy"
-   ],
-   "dps": null,
-   "url": "https://genshin-builds.com/en/character/valeriy",
-   "rotation": [
-    {
-     "member": "valeriy",
-     "action": "E",
-     "note": "Pone escudo y gana Ímpetu"
-    },
-    {
-     "member": "valeriy",
-     "action": "Q",
-     "note": "Bombardeo: el Electro cercano le da más Ímpetu"
-    },
-    {
-     "member": "odette",
-     "action": "E + Q",
-     "note": "Aporta Cryo para la Conducción Estelar"
-    },
-    {
-     "member": "mitya",
-     "action": "E + Q",
-     "note": "Daño Electro secundario"
-    },
-    {
-     "member": "valeriy",
-     "action": "C",
-     "note": "Gasta Ímpetu en su cargado especial"
-    },
-    {
-     "member": "cyno",
-     "action": "Q + N",
-     "note": "Fase de daño principal"
-    }
-   ]
-  },
-  {
-   "members": [
-    "mitya",
-    "odette",
-    "sucrose",
-    "valeriy"
-   ],
-   "dps": null,
-   "url": "https://genshin-builds.com/en/character/valeriy",
-   "rotation": [
-    {
-     "member": "valeriy",
-     "action": "E + Q",
-     "note": "Escudo, bombardeo e Ímpetu"
-    },
-    {
-     "member": "odette",
-     "action": "E + Q",
-     "note": "Aporta Cryo para la Conducción Estelar"
-    },
-    {
-     "member": "sucrose",
-     "action": "E + Q",
-     "note": "Agrupa, da Maestría y reduce resistencia"
-    },
-    {
-     "member": "valeriy",
-     "action": "C",
-     "note": "Gasta Ímpetu en su cargado especial"
-    },
-    {
-     "member": "mitya",
-     "action": "E + Q + N",
-     "note": "Fase de daño principal"
-    }
-   ]
-  },
-  {
-   "members": [
-    "iansan",
-    "varesa",
-    "furina",
-    "xianyun"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/iansan-quickguide/",
-   "rotation": [
-    {
-     "member": "furina",
-     "action": "E Q",
-     "note": "Sube el daño de todo el equipo"
-    },
-    {
-     "member": "iansan",
-     "action": "E C Q",
-     "note": "Activa su bono de ATQ"
-    },
-    {
-     "member": "xianyun",
-     "action": "E Q",
-     "note": "Permite ataques en caída y cura"
-    },
-    {
-     "member": "varesa",
-     "action": "Combo en caída",
-     "note": "DPS principal, al moverse alimenta el bono de Iansán"
-    }
-   ]
-  },
-  {
-   "members": [
-    "iansan",
-    "mavuika",
-    "citlali",
-    "bennett"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/iansan-quickguide/",
-   "rotation": [
-    {
-     "member": "mavuika",
-     "action": "E (mantener)",
-     "note": "Activa su Pyro fuera de campo"
-    },
-    {
-     "member": "bennett",
-     "action": "E Q",
-     "note": "Campo de curación y ATQ"
-    },
-    {
-     "member": "iansan",
-     "action": "E C Q",
-     "note": "Activa su bono de ATQ"
-    },
-    {
-     "member": "citlali",
-     "action": "E Q",
-     "note": "Aplica Cryo y baja resistencias"
-    },
-    {
-     "member": "mavuika",
-     "action": "Q + C",
-     "note": "DPS principal derritiendo el Cryo"
-    }
-   ]
-  },
-  {
-   "members": [
-    "vodyanitsa",
-    "skirk",
-    "furina",
-    "escoffier"
-   ],
-   "dps": null,
-   "url": "https://gamewith.net/genshin-impact/article/show/77728",
-   "rotation": [
-    {
-     "member": "furina",
-     "action": "E Q",
-     "note": "Sube el daño de todo el equipo"
-    },
-    {
-     "member": "escoffier",
-     "action": "E Q",
-     "note": "Cura, aplica Cryo y baja resistencias"
-    },
-    {
-     "member": "vodyanitsa",
-     "action": "E",
-     "note": "Aplica Hydro, cura y potencia (Definitiva opcional)"
-    },
-    {
-     "member": "skirk",
-     "action": "E + Q",
-     "note": "Entra en combate y potencia sus básicos"
-    },
-    {
-     "member": "skirk",
-     "action": "N + C",
-     "note": "DPS principal en campo"
-    }
-   ]
-  },
-  {
-   "members": [
-    "vodyanitsa",
-    "vesna",
-    "anastasya",
-    "odette"
-   ],
-   "dps": null,
-   "url": "https://gamewith.net/genshin-impact/article/show/77728",
-   "rotation": [
-    {
-     "member": "vodyanitsa",
-     "action": "E Q",
-     "note": "Aplica Hydro y potencia al equipo"
-    },
-    {
-     "member": "anastasya",
-     "action": "E Q",
-     "note": "Prepara su sello de apoyo"
-    },
-    {
-     "member": "odette",
-     "action": "E",
-     "note": "Usa su habilidad y la especial mientras esté lista"
-    },
-    {
-     "member": "vesna",
-     "action": "E + N + Q",
-     "note": "DPS principal en campo"
-    }
-   ]
-  },
-  {
-   "members": [
-    "kachina",
-    "mualani",
-    "furina",
-    "sigewinne"
-   ],
-   "dps": null,
-   "url": "https://gamewith.net/genshin-impact/article/show/47144",
-   "rotation": [
-    {
-     "member": "furina",
-     "action": "E + Q",
-     "note": "Invoca ayudantes y activa el bono de daño"
-    },
-    {
-     "member": "sigewinne",
-     "action": "E",
-     "note": "Cura y sostiene la bonificación de Furina"
-    },
-    {
-     "member": "kachina",
-     "action": "E",
-     "note": "Coloca su taladro, que ataca solo"
-    },
-    {
-     "member": "mualani",
-     "action": "E",
-     "note": "Surfea y marca a los enemigos"
-    },
-    {
-     "member": "mualani",
-     "action": "Q",
-     "note": "Gran golpe de agua"
-    }
-   ]
-  },
-  {
-   "members": [
-    "kachina",
-    "navia",
-    "xiangling",
-    "bennett"
-   ],
-   "dps": null,
-   "url": "https://gamewith.net/genshin-impact/article/show/47144",
-   "rotation": [
-    {
-     "member": "navia",
-     "action": "Q",
-     "note": "Deja apoyo de fuego de artillería"
-    },
-    {
-     "member": "kachina",
-     "action": "E + Q",
-     "note": "Coloca el taladro y activa su zona"
-    },
-    {
-     "member": "bennett",
-     "action": "Q + E",
-     "note": "Sube el ATQ y cura"
-    },
-    {
-     "member": "xiangling",
-     "action": "Q + E",
-     "note": "Pyronado que sigue al personaje activo"
-    },
-    {
-     "member": "navia",
-     "action": "E + 4 × N",
-     "note": "Escopetazo y básicos: daño principal"
-    }
-   ]
-  },
-  {
-   "members": [
-    "anastasya",
-    "odette",
-    "yaemiko",
-    "danica"
-   ],
-   "dps": null,
-   "url": "https://www.rosenberryrooms.com/best-danica-build-in-genshin-impact",
-   "rotation": [
-    {
-     "member": "danica",
-     "action": "E",
-     "note": "Deja su ancla Electro atacando fuera del campo"
-    },
-    {
-     "member": "danica",
-     "action": "Q",
-     "note": "Escudo y sube el ATQ del equipo"
-    },
-    {
-     "member": "yaemiko",
-     "action": "E",
-     "note": "Coloca sus tótems Electro"
-    },
-    {
-     "member": "odette",
-     "action": "E",
-     "note": "Aplica Cryo desde fuera del campo"
-    },
-    {
-     "member": "anastasya",
-     "action": "E + Q",
-     "note": "Aprovecha los bonos para pegar fuerte"
-    }
-   ]
-  },
-  {
-   "members": [
-    "odette",
-    "sandrone",
-    "danica",
-    "anastasya"
-   ],
-   "dps": null,
-   "url": "https://gamingonphone.com/guides/genshin-impact-danica-build-guide-kits-best-team-comps-weapons-and-artifacts-explained/",
-   "rotation": [
-    {
-     "member": "danica",
-     "action": "E + Q",
-     "note": "Ancla Electro, escudo y bono de ATQ"
-    },
-    {
-     "member": "odette",
-     "action": "E",
-     "note": "Aplica Cryo desde fuera del campo"
-    },
-    {
-     "member": "anastasya",
-     "action": "E + Q",
-     "note": "Prepara el daño de reacción"
-    },
-    {
-     "member": "sandrone",
-     "action": "E",
-     "note": "Entra al campo como DPS principal"
-    }
-   ]
-  },
-  {
-   "members": [
-    "anastasya",
-    "danica",
-    "odette",
-    "alyosha"
-   ],
-   "dps": null,
-   "url": "https://timesaver.gg/blog/genshin-anastasya-team",
-   "rotation": [
-    {
-     "member": "danica",
-     "action": "E",
-     "note": "Invoca su ancla y sale"
-    },
-    {
-     "member": "alyosha",
-     "action": "E, Q",
-     "note": "Aplica Electro y marca al enemigo"
-    },
-    {
-     "member": "odette",
-     "action": "E",
-     "note": "Aplica Cryo"
-    },
-    {
-     "member": "danica",
-     "action": "Q",
-     "note": "Al llenar su medidor: potencia al equipo"
-    },
-    {
-     "member": "anastasya",
-     "action": "E (mantener), Q",
-     "note": "Modo lanza y Definitiva de daño"
-    },
-    {
-     "member": "anastasya",
-     "action": "N",
-     "note": "Ataques Cryo; cambia a aliados al romperse su sello"
-    }
-   ]
-  },
-  {
-   "members": [
-    "vesna",
-    "anastasya",
-    "odette",
-    "vodyanitsa"
-   ],
-   "dps": null,
-   "url": "https://genshin-builds.com/en/teams/anastasya",
-   "rotation": [
-    {
-     "member": "odette",
-     "action": "E, E",
-     "note": "Completa su dúo de habilidad"
-    },
-    {
-     "member": "anastasya",
-     "action": "E",
-     "note": "Su corona sigue al personaje activo"
-    },
-    {
-     "member": "vodyanitsa",
-     "action": "E",
-     "note": "Cura y reduce resistencia Anemo"
-    },
-    {
-     "member": "vesna",
-     "action": "E",
-     "note": "Activa su modo de combate"
-    },
-    {
-     "member": "vesna",
-     "action": "N",
-     "note": "Ataca en campo y provoca Remolino Estelar"
-    }
-   ]
-  },
-  {
-   "members": [
-    "lohen",
-    "durin",
-    "nicole",
-    "citlali"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/lohen-quickguide/",
-   "rotation": [
-    {
-     "member": "nicole",
-     "action": "E, Q",
-     "note": "Coloca sus bonos"
-    },
-    {
-     "member": "citlali",
-     "action": "E, Q",
-     "note": "Escudo, menor resistencia y apoyo al derretido"
-    },
-    {
-     "member": "durin",
-     "action": "E, N, Q",
-     "note": "Deja Pyro fuera del campo"
-    },
-    {
-     "member": "lohen",
-     "action": "E, N",
-     "note": "Daño principal: su E potencia los ataques que derriten"
-    }
-   ]
-  },
-  {
-   "members": [
-    "lohen",
-    "mavuika",
-    "nicole",
-    "xilonen"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/lohen-quickguide/",
-   "rotation": [
-    {
-     "member": "nicole",
-     "action": "E, Q",
-     "note": "Coloca sus bonos"
-    },
-    {
-     "member": "xilonen",
-     "action": "E",
-     "note": "Reduce la resistencia del enemigo"
-    },
-    {
-     "member": "mavuika",
-     "action": "E, Q",
-     "note": "Aplica Pyro para derretir"
-    },
-    {
-     "member": "lohen",
-     "action": "E, N",
-     "note": "Daño principal Cryo"
-    }
-   ]
-  },
-  {
-   "members": [
-    "zibai",
-    "linnea",
-    "columbina",
-    "gorou"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/linnea-quickguide/",
-   "rotation": [
-    {
-     "member": "columbina",
-     "action": "E, Q",
-     "note": "Activa las reacciones Lunares"
-    },
-    {
-     "member": "linnea",
-     "action": "E",
-     "note": "Invoca a Lumi, que aplica Geo"
-    },
-    {
-     "member": "gorou",
-     "action": "E, Q",
-     "note": "Sube DEF y daño Geo"
-    },
-    {
-     "member": "zibai",
-     "action": "Combo",
-     "note": "DPS principal: ataca en campo"
-    }
-   ]
-  },
-  {
-   "members": [
-    "navia",
-    "linnea",
-    "columbina",
-    "furina"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/linnea-quickguide/",
-   "rotation": [
-    {
-     "member": "linnea",
-     "action": "E",
-     "note": "Invoca a Lumi"
-    },
-    {
-     "member": "furina",
-     "action": "E, Q",
-     "note": "Sube el daño de todo el equipo"
-    },
-    {
-     "member": "linnea",
-     "action": "Q",
-     "note": "Cura y renueva a Lumi"
-    },
-    {
-     "member": "columbina",
-     "action": "E, Q",
-     "note": "Activa la Cristalización Lunar"
-    },
-    {
-     "member": "navia",
-     "action": "Q, E",
-     "note": "DPS principal: disparos Geo potentes"
-    }
-   ]
-  },
-  {
-   "members": [
-    "sandrone",
-    "yaemiko",
-    "odette",
-    "mitya"
-   ],
-   "dps": 201860,
-   "url": "https://gwisted.com/games/genshin-impact/calculations/87fcc672-90c7-41f5-9178-0a993e69cd4f",
-   "rotation": [
-    {
-     "member": "yaemiko",
-     "action": "3 × E",
-     "note": "Planta sus tótems Electro"
-    },
-    {
-     "member": "odette",
-     "action": "2 × E",
-     "note": "Aplica Cryo y activa Estelar-Conducto"
-    },
-    {
-     "member": "mitya",
-     "action": "E, Q",
-     "note": "Apoyo desde fuera del campo"
-    },
-    {
-     "member": "sandrone",
-     "action": "E, C (Q)",
-     "note": "Daño principal: Habilidad y ataques cargados"
-    }
-   ],
-   "note": "Cálculo publicado en Gwisted con Yae Miko C1; no es una simulación de KQM y no se compara con el resto."
-  },
-  {
-   "members": [
-    "sandrone",
-    "yaemiko",
-    "odette",
-    "qiqi"
-   ],
-   "dps": null,
-   "url": "https://keqingmains.com/q/sandrone-quickguide/",
-   "rotation": [
-    {
-     "member": "yaemiko",
-     "action": "3 × E",
-     "note": "Planta sus tótems Electro"
-    },
-    {
-     "member": "odette",
-     "action": "2 × E (Q)",
-     "note": "Aplica Cryo; Definitiva si está lista"
-    },
-    {
-     "member": "qiqi",
-     "action": "E",
-     "note": "Cura al equipo"
-    },
-    {
-     "member": "sandrone",
-     "action": "E, C (Q)",
-     "note": "Daño principal; usa la Definitiva cuando puedas"
-    }
-   ]
-  }
- ]
+ }
 }

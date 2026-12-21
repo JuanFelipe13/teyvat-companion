@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import * as L from '../src/logic.js';
 import { findGallery, isOwned } from '../src/gallery.js';
-import { personalConfig } from '../src/personal.js';
-import { parseRotation } from '../scripts/rotation.mjs';
 
 // Guías: los personajes del juego tienen todos una, con nombres que existen, arma del tipo correcto y fuentes
 for (const c of L.CHARACTERS) {
@@ -15,32 +13,32 @@ for (const c of L.CHARACTERS) {
   assert(Object.values(g.ideal).every((v) => v > 0), `${id}: stats`);
   assert(g.sources.length && g.sources.every((u) => u.startsWith('https://')), `${id}: fuentes`);
 }
-// Equipos: 4 personajes distintos, fuente enlazada; el desglose real cuadra con el DPS publicado
+// Equipos: 4 personajes distintos, sin repetir, con sus páginas enlazadas y nombres traducidos
+const SITES = ['Prydwen', 'KQM', 'Genshin-Builds', 'Genshin.gg', 'Gwisted'];
 for (const t of L.TEAMS) {
   assert.equal(new Set(t.members).size, 4, t.id);
-  assert(t.members.every((m) => L.charMap[m]) && t.url.startsWith('https://'), t.id);
-  assert(t.dps > 1000 && t.gear?.length === 4 && t.gear.every((g) => g.w), `${t.id}: ${t.dps}`);
+  assert(t.members.every((m) => L.charMap[m]) && !('dps' in t), t.id);
+  assert(t.sources.length && new Set(t.sources.map((s) => s.site)).size === t.sources.length && t.sources.every((s) => SITES.includes(s.site) && s.url.startsWith('https://')), t.id);
   for (const s of t.rotation ?? []) assert(t.members.includes(s.member) && s.action && (s.note || !t.explained), `${t.id}: ${s.member}`);
-  if (t.split) assert(Math.abs(t.split.dps.reduce((a, b) => a + b) / t.dps - 1) < 0.06, `${t.id}: desglose`);
+  t.gear?.forEach((g, i) => {
+    const w = g.w && L.WEAPONS.find((x) => x.name === g.w);
+    assert(!g.w || w?.type === L.charMap[t.members[i]].weapon, `${t.id}: ${g.w}`);
+    for (const s of g.s ? g.s.split(' + ') : []) assert(L.SETS.some((x) => x.es === s.slice(2)), `${t.id}: ${s}`);
+    assert(!(g.c > 2) || L.charMap[t.members[i]].rarity === 4 || t.members[i] === 'traveler', `${t.id}: C${g.c}`);
+  });
 }
+for (const s of SITES) assert(L.TEAMS.filter((t) => t.sources.some((x) => x.site === s)).length > 30, s);
 const own = ['raiden', 'xiangling', 'bennett', 'xingqiu', 'nahida'];
-// Kachina: nadie ha publicado aún un DPS
-assert.deepEqual(L.CHARACTERS.filter((c) => !L.TEAMS.some((t) => t.members.includes(c.id))).map((c) => c.id), ['kachina']);
-assert.equal(new Set(L.TEAMS.map((t) => [...t.members].sort().join())).size, L.TEAMS.length, 'equipos repetidos');
-assert(L.TEAMS.every((t) => !t.gear || t.gear.every((g, i) => g.c <= 2 || L.charMap[t.members[i]].rarity === 4 || t.members[i] === 'traveler')));
-const fresh = L.recommendTeams(['vesna', 'odette', 'vodyanitsa', 'anastasya', 'danica', 'alyosha']);
-assert(fresh.full.some((t) => t.src && t.members.includes('vesna')));
+assert.deepEqual(L.CHARACTERS.filter((c) => L.TEAMS.filter((t) => t.members.includes(c.id)).length < 5).map((c) => c.id), []);
+assert.equal(new Set(L.TEAMS.map((t) => t.id)).size, L.TEAMS.length, 'equipos repetidos');
 const rec = L.recommendTeams(own);
 assert(rec.full.length && rec.full.every((t) => t.members.every((m) => own.includes(m))));
 assert(rec.near.every((t) => t.members.filter((m) => !own.includes(m)).join() === t.missing.join()));
+const newer = L.recommendTeams(L.CHARACTERS.map((c) => c.id), null, { sort: 'new' }).full;
+assert(newer.every((t, i) => !i || newer[i - 1].newest >= t.newest));
 const od = L.recommendTeams(['odette', ...own], 'odette');
 assert(od.far.length && od.far.every((t) => t.members.includes('odette') && t.missing.length > 1 && !t.missing.includes('odette')) && !L.recommendTeams(own).far.length);
 assert(L.recommendTeams(own, 'nahida').full.every((t) => t.members.includes('nahida')));
-
-// Rotaciones de gcsim: segunda vuelta del bucle; lo que no se entiende da null
-const rot = `active nahida;\nnahida skill;\nfor let i=0; i<4; i=i+1 {\n if i != 0 { nahida attack, charge; } else { kuki burst; }\n kuki skill[hold=1], dash, attack:2; # nota\n yelan burst;\n wait(2);\n}`;
-assert.deepEqual(parseRotation(rot, ['nahida', 'kukishinobu', 'yelan', 'furina']), [[0, 'N1C'], [1, 'E (mantener), esquivar, N2'], [2, 'Q']]);
-assert.equal(parseRotation(rot.replace('i != 0', '.kuki.energy > 3'), ['nahida', 'kukishinobu', 'yelan', 'furina']), null);
 
 // Galería de personajes: texto devuelto por el OCR de Windows en una captura real
 const gal = [["Galería de personajes", 287, 74, 528, 53], ["Anastasia", 136, 496, 185, 32], ["Dánica", 463, 496, 130, 32], ["Illuga", 176, 852, 107, 40], ["Lauma", 167, 1207, 125, 31], ["Varesa", 163, 1562, 134, 32], ["Colombina", 424, 851, 207, 32], ["Aino", 484, 1206, 86, 32], ["Iansán", 465, 1562, 124, 32], ["Valeri", 766, 496, 119, 32], ["Néfer", 769, 851, 115, 32], ["Ineffa", 765, 1206, 120, 32], ["Yumemizu..", 714, 1561, 222, 33], ["Odette", 1055, 496, 135, 32], ["Manekín fe..", 1012, 852, 219, 32], ["Dahlia", 1059, 1212, 129, 34], ["Lan Yan", 1048, 1562, 150, 32], ["Aliosha", 1348, 496, 142, 32], ["Flins", 1376, 851, 90, 32], ["Ifá", 1394, 1206, 54, 32], ["Mavuika", 1340, 1562, 160, 31], ["Ordenar por personaje obtenido", 279, 2019, 784, 51], ["Anastasia", 3318, 1766, 427, 76], ["Sé unió al equipo el 15/12/2026", 3082, 1888, 662, 49], ["Detalles", 3434, 2019, 204, 40]].map(([text, x, y, w, h]) => ({ text, x, y, w, h }));
@@ -88,35 +86,34 @@ const { nickname, builds } = L.mapEnka({ playerInfo: { nickname: 'Prueba' }, ava
   equipList: [reliq('EQUIP_SHOES', 'UI_RelicIcon_15020_5', 'DEFENSE_PERCENT', [['CRITICAL', 3.1], ['HP', 508]]), { itemId: 13407, weapon: { level: 90, promoteLevel: 6, affixMap: { 113407: 4 } }, flat: {} }] }, { avatarId: 99 }] });
 assert.equal(nickname, 'Prueba'); assert.deepEqual(Object.keys(builds), ['raiden']);
 assert.equal(builds.raiden.stats.cr, 65.5); assert.equal(builds.raiden.weapon.name, 'Lanza de Favonius');
-assert.deepEqual(builds.raiden.artifacts[0], { piece: 'Reloj', set: 'Emblema del Destino', setKey: 'emblemofseveredfate', level: 20, mainStat: 'DEF%', mainValue: 58.3, substats: [{ name: 'Prob. CRIT', value: 3.1 }, { name: 'Vida plana', value: 508 }] });
+assert.deepEqual(builds.raiden.artifacts[0], { piece: 'Reloj', set: 'Emblema del Destino', level: 20, mainStat: 'DEF%', mainValue: 58.3, substats: [{ name: 'Prob. CRIT', value: 3.1 }, { name: 'Vida plana', value: 508 }] });
 const alerts = L.findAlerts(builds);
 assert.equal(alerts.length, 5); assert(alerts.some((x) => x.issue === 'Reloj: DEF%' && x.critical));
 assert.deepEqual(L.autoChecklist('raiden', builds.raiden), { level: true, weapon: true, talents: true, set: false });
 assert.deepEqual(L.mapEnka({}).builds, {});
 
-// Simulación personal: se cambia solo el personaje leído del UID y se conserva lo demás
-const base = `raiden char lvl=90/90 cons=0 talent=9,9,9 +params=[start_energy=5]; raiden add weapon="x" refine=1 lvl=90/90; #raiden add set="y" count=4;\nraiden add stats hp=4780 cr=0.0331*8;\nxl char lvl=90/90 cons=6 talent=9,9,9;\nxl add weapon="z" refine=5 lvl=90/90;\noptions iteration=1000;\nactive raiden;\nraiden skill;`;
-const mineCfg = personalConfig(base, ['raiden', 'xiangling'], ['raidenshogun', 'xiangling'], builds);
-assert.match(mineCfg, /raidenshogun char lvl=90\/90 cons=2 talent=1,9,10 \+params=\[start_energy=5\];/);
-assert.match(mineCfg, /raidenshogun add weapon="favoniuslance" refine=5 lvl=90\/90 ;/);
-assert.match(mineCfg, /add stats def%=0.583 cr=0.031 hp=508;/);
-assert(!mineCfg.includes('"x"') && !mineCfg.includes('0.0331') && mineCfg.includes('xl add weapon="z"') && mineCfg.includes('iteration=300') && mineCfg.includes('raiden skill;'));
-assert.throws(() => personalConfig(base.replaceAll('xl ', 'nadie ').replace('raiden char', 'otro char'), ['raiden', 'xiangling'], ['raidenshogun', 'xiangling'], builds));
 // Aviso por constelaciones y arma
 const gearTeam = { members: ['raiden', 'xiangling'], gear: [{ c: 0, w: 'La Captura', r: 5 }, { c: 6, w: 'La Captura', r: 5 }] };
-const who = (cons, name, refine) => ({ cons, weapon: { name, refine } });
+const who = (cons, name, refine) => ({ cons, weapon: { name, refine }, artifacts: [] });
 assert.equal(L.compareGear(gearTeam, { raiden: who(2, 'Luz del Segador', 1) }).verdict, 'more');
 assert.equal(L.compareGear(gearTeam, { raiden: who(2, 'Luz del Segador', 1) }).better.length, 2);
 assert.equal(L.compareGear(gearTeam, { raiden: who(0, 'La Captura', 1) }).verdict, 'less');
 assert.equal(L.compareGear(gearTeam, { raiden: who(1, 'La Captura', 5), xiangling: who(4, 'La Captura', 5) }).verdict, 'mixed');
 assert.equal(L.compareGear(gearTeam, { raiden: who(0, 'La Captura', 5) }).verdict, null);
 assert.equal(L.compareGear(gearTeam, undefined).verdict, null);
-// Potencial: conserva artefactos estándar, cambia constelación y arma, y sube niveles
-const pot = personalConfig(base, ['raiden', 'xiangling'], ['raidenshogun', 'xiangling'], builds, [], { potential: true });
-assert(pot.includes('cr=0.0331*8') && pot.includes('talent=9,9,10') && pot.includes('cons=2') && pot.includes('weapon="favoniuslance" refine=5') && !pot.includes('"x"') && !pot.includes('def%=0.583'));
-// Rangos por equipo
-assert.deepEqual([0, 30, 40, 52, 64, 76, 88, 100, 115, 135, 160, 300].map((p) => L.teamRank(p * 1000 || 1, 100000).name),
-  ['Hierro', 'Hierro', 'Bronce', 'Plata', 'Oro', 'Platino', 'Esmeralda', 'Diamante', 'Maestro', 'Gran Maestro', 'Retador', 'Retador']);
-assert.deepEqual(L.teamRank(70000, 100000).next, { name: 'Platino', dps: 6000 });
-assert.equal(L.teamRank(70000, null), null); assert.equal(L.teamRank(undefined, 5), null);
+// Sin equipamiento publicado se compara con la guía: 5★ en C0 y sus armas recomendadas
+const plainTeam = { members: ['raiden'], sources: [] };
+assert.equal(L.compareGear(plainTeam, { raiden: { ...who(2, raiden.guide.weapons[0], 1), artifacts: [] } }).better.length, 2);
+assert.equal(L.compareGear(plainTeam, { raiden: { ...who(0, 'Borla Negra', 5), artifacts: [] } }).verdict, 'less');
+// Artefactos añadidos con capturas: cada pieza en su hueco, sin alertas por las que falten
+let mine = L.withPiece({}, 'raiden', a);
+mine = L.withPiece(L.withPiece(mine, 'raiden', { ...a, mainStat: 'ATQ%' }), 'raiden', { ...a, piece: 'Flor', mainStat: 'Vida plana' });
+assert.equal(mine.raiden.artifacts.length, 2); assert.equal(mine.raiden.artifacts.find((x) => x.piece === 'Cáliz').mainStat, 'ATQ%');
+assert(!L.findAlerts(mine).some((x) => x.issue.startsWith('Sin ')));
+const fullSet = (art) => L.PIECES.reduce((b, piece) => L.withPiece(b, 'raiden', { ...art, piece, mainStat: raiden.guide.main[piece]?.[0] ?? L.MAIN_STATS[piece][0] }), {});
+assert.equal(L.compareGear(plainTeam, fullSet(a)).verdict, 'more');
+assert.equal(L.compareGear(plainTeam, fullSet({ ...a, set: null, substats: [{ name: 'DEF plana', value: 40 }] })).worse.length, 2);
+assert.equal(L.equippedBy([at(0, 0, 'Bono Daño Electro'), at(0, 9, 'Equipado: Xiangling')]), 'xiangling');
+assert.equal(L.equippedBy([at(0, 0, 'Equipped: Bennett')]), 'bennett');
+assert.equal(L.equippedBy([at(0, 0, 'Raiden'), at(0, 9, 'Equipar'), at(0, 20, 'Equipado: Navegante')]), null);
 console.log('Todo correcto');

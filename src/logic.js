@@ -1,33 +1,17 @@
 import data from './gamedata.json' with { type: 'json' };
 import research from './guides.json' with { type: 'json' };
-import simulated from './teams.json' with { type: 'json' };
-import gwisted from './gwisted.json' with { type: 'json' };
+import teams from './teams.json' with { type: 'json' };
 
-import { simKey } from './personal.js';
-import details from './details.json' with { type: 'json' };
-import simStats from './simstats.json' with { type: 'json' };
-
-// Stats de referencia: medianas de las simulaciones; solo si no hay, los valores orientativos de la guía
-function withRealStats(g, sim) {
-  if (!g || !sim) return g;
-  const ideal = Object.fromEntries(Object.keys(g.ideal).filter((k) => !(k === 'em' && sim.em < 80)).map((k) => [k, sim[k]]));
-  return { ...g, ideal: Object.keys(ideal).length ? ideal : { er: sim.er }, simulated: true };
-}
-export const CHARACTERS = data.characters.map((c) => ({ ...c, guide: withRealStats(research.guides[c.id] ?? null, simStats[c.id]) }));
+export const CHARACTERS = data.characters.map((c) => ({ ...c, guide: research.guides[c.id] ?? null }));
 export const charMap = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
 export const SETS = data.sets, WEAPONS = data.weapons;
-const teamKey = (t) => [...t.members].sort().join();
-const simKeys = new Set(simulated.map(teamKey));
-// Las 5★ con constelaciones en la simulación: ese DPS no se alcanza sin ellas
-const consOf = (t) => t.members.flatMap((id, i) => (t.gear[i].c && id !== 'traveler' && charMap[id].rarity === 5 ? `${charMap[id].name} C${t.gear[i].c}` : [])).join(' y ');
-export const TEAMS = [
-  ...simulated.map((t) => ({ ...t, id: t.db, url: `https://db.kqm.gg/db/${t.db}`, rotation: research.rotations[t.db] ?? t.rot?.map(([i, action]) => ({ member: t.members[i], action })) ?? null, needs: consOf(t), explained: !!research.rotations[t.db], split: details[t.db] ?? null })),
-  // Segunda fuente, solo para equipos que KQM no tiene; si una guía explica su rotación en español, se usa esa
-  ...gwisted.filter((t) => !simKeys.has(teamKey(t))).map((t) => {
-    const told = research.webTeams.find((w) => teamKey(w) === teamKey(t))?.rotation;
-    return { ...t, id: t.src, needs: consOf(t), rotation: told ?? t.rotation, explained: !!told };
-  })
-].sort((a, b) => b.dps - a.dps);
+const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D'];
+const newest = (t) => Math.max(...t.members.map((m) => (m === 'traveler' ? 0 : charMap[m].avatarId)));
+// Primero los que recomiendan más páginas; a igualdad, los mejor valorados y los de personajes más nuevos
+export const TEAMS = teams.map((t) => {
+  const id = [...t.members].sort().join(), told = research.rotations[id];
+  return { ...t, id, rotation: told ?? t.rotation ?? null, explained: !!told, newest: newest(t) };
+}).sort((a, b) => b.sources.length - a.sources.length || TIERS.indexOf(a.tier ?? 'B') - TIERS.indexOf(b.tier ?? 'B') || b.newest - a.newest);
 export const PIECES = ['Flor', 'Pluma', 'Reloj', 'Cáliz', 'Corona'];
 
 // Tirada máxima de cada substat en 5★
@@ -204,8 +188,6 @@ const PROP = {
 const prop = (id) => PROP[String(id).replace('FIGHT_PROP_', '')] ?? '';
 const EQUIP = { EQUIP_BRACER: 'Flor', EQUIP_NECKLACE: 'Pluma', EQUIP_SHOES: 'Reloj', EQUIP_RING: 'Cáliz', EQUIP_DRESS: 'Corona' };
 
-// Sets antiguos de pocas estrellas que gcsim no incluye; sus piezas cuentan por stats
-const NO_SIM_SETS = new Set(['Tiny Miracle', 'Adventurer', 'Lucky Dog', 'Traveling Doctor', 'Glacier and Snowfield', 'Prayers for Illumination', 'Prayers for Destiny', 'Prayers for Wisdom', 'Prayers to the Firmament', 'Prayers to Springtime', 'Epochal Advent', 'Empyrean Sojourn']);
 export function mapEnka(json) {
   const byAvatar = Object.fromEntries(CHARACTERS.map((c) => [c.avatarId, c]));
   byAvatar[10000005] = byAvatar[10000007]; // el Viajero y la Viajera son el mismo personaje
@@ -219,10 +201,10 @@ export function mapEnka(json) {
       level: +(a.propMap?.[4001]?.val ?? 0), asc: +(a.propMap?.[1002]?.val ?? 0), cons: a.talentIdList?.length ?? 0,
       talents: (c.skills ?? []).map((s) => a.skillLevelMap?.[s] ?? 0),
       stats: { hp: Math.round(f[2000] ?? 0), atk: Math.round(f[2001] ?? 0), def: Math.round(f[2002] ?? 0), em: Math.round(f[28] ?? 0), cr: pct(20), cd: pct(22), er: pct(23) },
-      weapon: w ? { name: info?.name ?? 'Arma', key: info ? simKey(info.en) : null, level: w.weapon.level ?? 1, asc: w.weapon.promoteLevel ?? 0, refine: (Object.values(w.weapon.affixMap ?? {})[0] ?? 0) + 1 } : null,
+      weapon: w ? { name: info?.name ?? 'Arma', level: w.weapon.level ?? 1, asc: w.weapon.promoteLevel ?? 0, refine: (Object.values(w.weapon.affixMap ?? {})[0] ?? 0) + 1 } : null,
       artifacts: equips.filter((e) => e.reliquary && EQUIP[e.flat?.equipType]).map((e) => { const set = SETS.find((s) => s.id === +(e.flat.icon?.match(/RelicIcon_(\d+)_/)?.[1])); return {
         piece: EQUIP[e.flat.equipType],
-        set: set?.es ?? null, setKey: set && !NO_SIM_SETS.has(set.en) ? simKey(set.en) : null,
+        set: set?.es ?? null,
         level: (e.reliquary.level ?? 1) - 1,
         mainStat: prop(e.flat.reliquaryMainstat?.mainPropId), mainValue: e.flat.reliquaryMainstat?.statValue ?? null,
         substats: (e.flat.reliquarySubstats ?? []).map((s) => ({ name: prop(s.appendPropId), value: s.statValue }))
@@ -243,7 +225,8 @@ export function findAlerts(builds) {
   for (const [id, b] of Object.entries(builds)) {
     const c = charMap[id];
     if (!c?.guide) continue;
-    for (const p of PIECES) if (!b.artifacts.some((a) => a.piece === p)) out.push({ id: `${id}-${p}`, charId: id, score: 0, critical: true, issue: `Sin ${p}`, advice: `No tiene ningún artefacto en ${p}.`, artifact: null });
+    // De los añadidos con capturas aún pueden faltar piezas por leer
+    if (!b.manual) for (const p of PIECES) if (!b.artifacts.some((a) => a.piece === p)) out.push({ id: `${id}-${p}`, charId: id, score: 0, critical: true, issue: `Sin ${p}`, advice: `No tiene ningún artefacto en ${p}.`, artifact: null });
     for (const a of b.artifacts) {
       const e = evaluate(a, c);
       if (e.tier === 'C') out.push({ id: `${id}-${a.piece}`, charId: id, score: e.score, critical: !e.mainOk, issue: `${a.piece}: ${a.mainStat}`, advice: e.mainOk ? 'Sus substats le aportan poco. Busca un reemplazo.' : e.tips[0], artifact: a });
@@ -273,7 +256,7 @@ function varied(list, max) {
   return out;
 }
 
-export function recommendTeams(ownedIds, withId = null) {
+export function recommendTeams(ownedIds, withId = null, { sort = 'sources', builds = {} } = {}) {
   const owned = new Set(ownedIds), full = [], near = [], far = [];
   for (const t of TEAMS) {
     if (withId && !t.members.includes(withId)) continue;
@@ -282,33 +265,54 @@ export function recommendTeams(ownedIds, withId = null) {
     else if (missing.length === 1 && missing[0] !== withId) near.push({ ...t, missing });
     else if (withId && !missing.includes(withId)) far.push({ ...t, missing }); // solo al buscar un personaje concreto
   }
-  const pick = (l, max) => (withId ? l.slice(0, max) : varied(l, max));
-  return { total: full.length, full: pick(full, 15), near: pick(near, withId ? 15 : 8), far: far.slice(0, 20).sort((a, b) => a.missing.length - b.missing.length) };
+  const score = (t) => { if (sort === 'new') return t.newest; const g = compareGear(t, builds); return g.better.length - g.worse.length; };
+  const pick = (l, max) => {
+    const list = sort === 'sources' ? l : l.map((t) => [score(t), t]).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
+    return withId ? list.slice(0, max) : varied(list, max);
+  };
+  return { total: full.length, full: pick(full, 20), near: pick(near, withId ? 15 : 8), far: pick(far, 20).sort((a, b) => a.missing.length - b.missing.length) };
 }
 
-// Compara constelaciones y arma del jugador con las de la simulación publicada, para avisar cuando no hay cifra exacta.
-// ponytail: un arma "mejor" es solo más estrellas, o la misma con más refinamiento; la cifra exacta la da el simulador
+// Orienta sobre si el jugador hará más o menos daño que con el equipamiento habitual: el que indica la página o, si no lo dice, el de la guía del personaje.
+// ponytail: es una comparación por reglas (constelación, arma y nota de los artefactos), no un cálculo de daño
 export function compareGear(team, builds) {
   const better = [], worse = [];
-  team.gear?.forEach((g, i) => {
-    const id = team.members[i], b = builds?.[id], name = CHARACTERS.find((c) => c.id === id)?.name;
-    if (!b || b.cons == null || id === 'traveler') return;
-    if (g.c != null && b.cons !== g.c) (b.cons > g.c ? better : worse).push(`${name}: C${b.cons} en vez de C${g.c}`);
+  team.members.forEach((id, i) => {
+    const b = builds?.[id], c = charMap[id], ref = team.gear?.[i], guide = c.guide;
+    if (!b) return;
+    const usual = ref?.c ?? team.cons?.[id] ?? (c.rarity === 5 ? 0 : null);
+    if (id !== 'traveler' && b.cons != null && usual != null && b.cons !== usual) (b.cons > usual ? better : worse).push(`${c.name}: C${b.cons} en vez de C${usual}`);
     const stars = (n) => WEAPONS.find((w) => w.name === n)?.rarity ?? 0, w = b.weapon;
-    if (!w || !stars(w.name) || !stars(g.w)) return;
-    const diff = w.name === g.w ? w.refine - (g.r ?? w.refine) : stars(w.name) - stars(g.w);
-    if (diff) (diff > 0 ? better : worse).push(`${name}: ${w.name} (${stars(w.name)}★ R${w.refine}) en vez de ${g.w} (${stars(g.w)}★${g.r ? ` R${g.r}` : ''})`);
+    if (w && stars(w.name)) {
+      if (stars(ref?.w)) {
+        const diff = w.name === ref.w ? (w.refine && ref.r ? w.refine - ref.r : 0) : stars(w.name) - stars(ref.w);
+        if (diff) (diff > 0 ? better : worse).push(`${c.name}: ${w.name} (${stars(w.name)}★${w.refine ? ` R${w.refine}` : ''}) en vez de ${ref.w} (${stars(ref.w)}★${ref.r ? ` R${ref.r}` : ''})`);
+      } else if (guide?.weapons[0] === w.name) better.push(`${c.name}: lleva su mejor arma, ${w.name}`);
+      else if (guide && !guide.weapons.includes(w.name)) worse.push(`${c.name}: ${w.name} no está entre sus armas recomendadas`);
+    }
+    if (guide && b.artifacts.length === 5) {
+      const mean = b.artifacts.reduce((a, x) => a + evaluate(x, c).score, 0) / 5, n = setCounts(b);
+      if (!(guide.mix ? guide.sets.slice(0, 2).every((s) => n[s] >= 2) : [...guide.sets, ref?.s?.replace(/^4 /, '')].some((s) => n[s] >= 4))) worse.push(`${c.name}: no lleva completo ninguno de sus sets recomendados`);
+      if (mean >= 65) better.push(`${c.name}: artefactos muy buenos (nota media ${Math.round(mean)} de 100)`);
+      else if (mean < 50) worse.push(`${c.name}: artefactos flojos (nota media ${Math.round(mean)} de 100)`);
+    }
   });
   return { better, worse, verdict: better.length && worse.length ? 'mixed' : better.length ? 'more' : worse.length ? 'less' : null };
 }
 
-// ---------- Rangos por equipo ----------
-// Comparan tu DPS con el de referencia de ESE equipo, no con otros equipos. 100% = igualar la simulación publicada = Diamante.
-export const RANKS = [[0, 'Hierro'], [40, 'Bronce'], [52, 'Plata'], [64, 'Oro'], [76, 'Platino'], [88, 'Esmeralda'], [100, 'Diamante'], [115, 'Maestro'], [135, 'Gran Maestro'], [160, 'Retador']]
-  .map(([min, name]) => ({ min, name }));
-export function teamRank(dps, reference) {
-  if (!dps || !reference) return null;
-  const pct = (dps / reference) * 100 + 0.5; // medio punto de margen: el azar de la simulación
-  const i = RANKS.findLastIndex((r) => pct >= r.min), next = RANKS[i + 1];
-  return { ...RANKS[i], index: i, pct: Math.round(pct - 0.5), next: next && { name: next.name, dps: Math.max(0, Math.ceil((next.min / 100) * reference) - dps) } };
+// ---------- Artefactos añadidos con capturas ----------
+const EMPTY_BUILD = { manual: true, level: 0, cons: null, talents: [], stats: {}, weapon: null, artifacts: [] };
+export const editBuild = (builds, id, patch) => ({ ...builds, [id]: { ...(builds[id] ?? EMPTY_BUILD), ...patch } });
+export function withPiece(builds, id, { piece, set, mainStat, substats }) {
+  const rest = (builds[id]?.artifacts ?? []).filter((a) => a.piece !== piece);
+  return editBuild(builds, id, { artifacts: [...rest, { piece, set, mainStat, level: null, mainValue: null, substats }] });
+}
+// "Equipado: Xiangling" en la ficha del artefacto -> xiangling
+export function equippedBy(lines) {
+  for (const l of lines) {
+    const t = norm(l.text).match(/equip(?:adopor|adoa|ado|adapor|ada|pedby|ped)(.{2,})$/)?.[1];
+    const best = t && CHARACTERS.map((c) => [lev(t, norm(c.name)) / norm(c.name).length, c.id]).sort((a, b) => a[0] - b[0])[0];
+    if (best && best[0] <= 0.2) return best[1];
+  }
+  return null;
 }
