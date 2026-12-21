@@ -14,25 +14,27 @@ for (const c of L.CHARACTERS) {
   for (const [p, ms] of Object.entries(g.main)) for (const m of ms) assert(L.MAIN_STATS[p].includes(m), `${id}: ${p} ${m}`);
   assert(Object.values(g.ideal).every((v) => v > 0), `${id}: stats`);
   assert(g.sources.length && g.sources.every((u) => u.startsWith('https://')), `${id}: fuentes`);
-  assert(L.TEAMS.some((t) => t.members.includes(id)), `${id}: sin equipos`);
 }
 // Equipos: 4 personajes distintos, fuente enlazada; el desglose real cuadra con el DPS publicado
 for (const t of L.TEAMS) {
   assert.equal(new Set(t.members).size, 4, t.id);
   assert(t.members.every((m) => L.charMap[m]) && t.url.startsWith('https://'), t.id);
-  assert(t.dps > 1000 || (t.dps === null && !t.db), `${t.id}: ${t.dps}`);
-  for (const s of t.rotation ?? []) assert(t.members.includes(s.member) && s.action && (s.note || !t.explained && t.db), `${t.id}: ${s.member}`);
+  assert(t.dps > 1000 && t.gear?.length === 4 && t.gear.every((g) => g.w), `${t.id}: ${t.dps}`);
+  for (const s of t.rotation ?? []) assert(t.members.includes(s.member) && s.action && (s.note || !t.explained), `${t.id}: ${s.member}`);
   if (t.split) assert(Math.abs(t.split.dps.reduce((a, b) => a + b) / t.dps - 1) < 0.06, `${t.id}: desglose`);
 }
 const own = ['raiden', 'xiangling', 'bennett', 'xingqiu', 'nahida'];
-for (const c of L.CHARACTERS) assert(L.TEAMS.some((t) => t.members.includes(c.id)), `${c.id}: sin equipos`);
+// Kachina: nadie ha publicado aún un DPS
+assert.deepEqual(L.CHARACTERS.filter((c) => !L.TEAMS.some((t) => t.members.includes(c.id))).map((c) => c.id), ['kachina']);
 assert.equal(new Set(L.TEAMS.map((t) => [...t.members].sort().join())).size, L.TEAMS.length, 'equipos repetidos');
 assert(L.TEAMS.every((t) => !t.gear || t.gear.every((g, i) => g.c <= 2 || L.charMap[t.members[i]].rarity === 4 || t.members[i] === 'traveler')));
 const fresh = L.recommendTeams(['vesna', 'odette', 'vodyanitsa', 'anastasya', 'danica', 'alyosha']);
-assert(fresh.guides[0].tier === 'SS' && !fresh.guides[0].missing && fresh.full.every((t) => t.db));
+assert(fresh.full.some((t) => t.src && t.members.includes('vesna')));
 const rec = L.recommendTeams(own);
 assert(rec.full.length && rec.full.every((t) => t.members.every((m) => own.includes(m))));
-assert(rec.near.every((t) => t.members.filter((m) => !own.includes(m)).join() === t.missing));
+assert(rec.near.every((t) => t.members.filter((m) => !own.includes(m)).join() === t.missing.join()));
+const od = L.recommendTeams(['odette', ...own], 'odette');
+assert(od.far.length && od.far.every((t) => t.members.includes('odette') && t.missing.length > 1 && !t.missing.includes('odette')) && !L.recommendTeams(own).far.length);
 assert(L.recommendTeams(own, 'nahida').full.every((t) => t.members.includes('nahida')));
 
 // Rotaciones de gcsim: segunda vuelta del bucle; lo que no se entiende da null

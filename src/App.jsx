@@ -5,7 +5,7 @@ import {
   Info, Check, Upload, Camera, Keyboard, RefreshCw, Bell, Image as ImageIcon, ShieldCheck
 } from 'lucide-react';
 import {
-  CHARACTERS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
+  CHARACTERS, TEAMS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
   evaluate, rankOwners, parseArtifact, mapEnka, findAlerts, autoChecklist, setCounts, RANKS
 } from './logic.js';
 import { TIER_CLASS } from './tiers.js';
@@ -132,6 +132,7 @@ export default function App() {
   const [expandedTeamId, setExpandedTeamId] = useState(null);
   const update = useUpdate();
   const [teamCharId, setTeamCharId] = useState('');
+  const [teamView, setTeamView] = useState('all');
   const [teamSort, setTeamSort] = useStored('teamSort', 'dps');
   const [guideSearch, setGuideSearch] = useState('');
   const [personal, setPersonal] = useState({}); // DPS con el equipo del jugador, por equipo
@@ -305,6 +306,11 @@ export default function App() {
     const score = (t) => { const p = personal[t.db]; return !p?.dps ? -1 : teamSort === 'mine' ? p.dps : (teamSort === 'rank' ? p.dps : p.potential) / t.dps; };
     return teamSort === 'dps' ? list : [...list].sort((a, b) => score(b) - score(a));
   };
+  const teamGroups = [
+    ['full', 'Ya puedes armarlos', analyzedTeams.full, 'text-emerald-400'],
+    ['near', 'Te falta 1 personaje', analyzedTeams.near, 'text-amber-300'],
+    ...(teamCharId ? [['far', 'Te faltan 2 o más', analyzedTeams.far, 'text-rose-300']] : [])
+  ];
   const outdated = Object.values(account?.builds ?? {}).some((b) => b.cons == null); // leído con una versión anterior
 
   const filteredRoster = useMemo(() => {
@@ -741,7 +747,7 @@ export default function App() {
                 <div className="max-w-2xl">
                   <h2 className="text-2xl font-bold text-white">Equipos Recomendados</h2>
                   <p className="text-sm text-slate-400 mt-1">
-                    DPS simulado con gcsim y publicado en la base de KQM: nivel 90, artefactos estándar, 5★ sin constelaciones, 4★ con las que indica cada equipo y un solo enemigo. El tuyo cambiará según tus artefactos y tu manejo.
+                    DPS simulado con gcsim y publicado en la base de KQM: nivel 90, artefactos estándar, 5★ sin constelaciones salvo que se indique, 4★ con las que indica cada equipo y un solo enemigo. Los equipos muy nuevos vienen de cálculos publicados en Gwisted, que suelen dar un 7% menos que KQM. El tuyo cambiará según tus artefactos y tu manejo.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
@@ -756,7 +762,7 @@ export default function App() {
                 </label>
                 <label className="text-xs text-slate-400 space-y-1">
                   <span className="block">Equipos que usen a</span>
-                  <select value={teamCharId} onChange={(e) => setTeamCharId(e.target.value)} className="w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
+                  <select value={teamCharId} onChange={(e) => { setTeamCharId(e.target.value); setTeamView('all'); }} className="w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
                     <option value="">Cualquiera (variados)</option>
                     {ownedIds.map((id) => charMap[id]).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
@@ -779,17 +785,21 @@ export default function App() {
                 <p className="mt-2">Cada equipo se compara solo consigo mismo: tu DPS frente al que publicó KQM para ese mismo equipo. Igualarlo es Diamante; los rangos superiores piden constelaciones, armas o artefactos mejores que los de la simulación.</p>
                 <div className="mt-2 flex flex-wrap gap-2">{RANKS.map((r, index) => <span key={r.name} className="inline-flex items-center gap-1"><RankBadge rank={{ ...r, index }} small /> {r.min ? `${r.min}%` : 'menos de 40%'}</span>)}</div>
               </details>
-              {[
-                ['Los que ya puedes armar', analyzedTeams.full, 'text-emerald-400'],
-                ['Te falta 1 personaje', analyzedTeams.near, 'text-amber-300'],
-                ['De guías, aún sin simular: equipos y personajes nuevos', analyzedTeams.guides, 'text-sky-400']
-              ].map(([title, list, color]) => (
+              <div className="flex flex-wrap gap-2">
+                {[['all', 'Resumen'], ...teamGroups].map(([view, title, list]) => (
+                  <button key={view} onClick={() => setTeamView(view)} aria-pressed={teamView === view} className={`px-3 py-2 rounded-xl border text-xs font-bold ${teamView === view ? 'bg-amber-400 border-amber-400 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+                    {title}{list && ` (${list.length})`}
+                  </button>
+                ))}
+              </div>
+              {teamGroups.filter(([view]) => teamView === 'all' || teamView === view).map(([view, title, list, color]) => (
                 <div key={title} className="space-y-3">
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.simulated.toLocaleString('es')} simulados` : list.length})</h3>
-                  {!list.length && <p className="text-sm text-slate-400">No hay equipos con esa selección. Marca más personajes en Mi Roster.</p>}
-                  {sortTeams(list).map((team) => (
+                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.total.toLocaleString('es')}` : list.length})</h3>
+                  {!list.length && <p className="text-sm text-slate-400">{teamCharId && !TEAMS.some((t) => t.members.includes(teamCharId)) ? `Nadie ha publicado todavía el DPS de un equipo con ${charMap[teamCharId].name}.` : 'No hay equipos en este grupo. Marca más personajes en Mi Roster.'}</p>}
+                  {sortTeams(list).slice(0, teamView === 'all' ? 5 : undefined).map((team) => (
                     <TeamCard key={team.id} team={team} builds={account?.builds} personal={personal[team.db]} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
                   ))}
+                  {teamView === 'all' && list.length > 5 && <button onClick={() => setTeamView(view)} className="text-xs font-bold text-sky-400 hover:underline">Ver los {list.length} equipos</button>}
                 </div>
               ))}
             </div>

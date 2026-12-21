@@ -1,7 +1,7 @@
 import data from './gamedata.json' with { type: 'json' };
 import research from './guides.json' with { type: 'json' };
 import simulated from './teams.json' with { type: 'json' };
-import webTeams from './webteams.json' with { type: 'json' };
+import gwisted from './gwisted.json' with { type: 'json' };
 
 import { simKey } from './personal.js';
 import details from './details.json' with { type: 'json' };
@@ -22,9 +22,12 @@ const simKeys = new Set(simulated.map(teamKey));
 const consOf = (t) => t.members.flatMap((id, i) => (t.gear[i].c && id !== 'traveler' && charMap[id].rarity === 5 ? `${charMap[id].name} C${t.gear[i].c}` : [])).join(' y ');
 export const TEAMS = [
   ...simulated.map((t) => ({ ...t, id: t.db, url: `https://db.kqm.gg/db/${t.db}`, rotation: research.rotations[t.db] ?? t.rot?.map(([i, action]) => ({ member: t.members[i], action })) ?? null, needs: consOf(t), explained: !!research.rotations[t.db], split: details[t.db] ?? null })),
-  ...[...research.webTeams, ...webTeams].filter((t, i, all) => !simKeys.has(teamKey(t)) && all.findIndex((x) => teamKey(x) === teamKey(t)) === i)
-    .map((t) => ({ ...t, tier: t.tier ?? webTeams.find((w) => teamKey(w) === teamKey(t))?.tier, id: `web-${t.members.join('-')}` }))
-].sort((a, b) => (b.dps ?? 0) - (a.dps ?? 0));
+  // Segunda fuente, solo para equipos que KQM no tiene; si una guía explica su rotación en español, se usa esa
+  ...gwisted.filter((t) => !simKeys.has(teamKey(t))).map((t) => {
+    const told = research.webTeams.find((w) => teamKey(w) === teamKey(t))?.rotation;
+    return { ...t, id: t.src, needs: consOf(t), rotation: told ?? t.rotation, explained: !!told };
+  })
+].sort((a, b) => b.dps - a.dps);
 export const PIECES = ['Flor', 'Pluma', 'Reloj', 'Cáliz', 'Corona'];
 
 // Tirada máxima de cada substat en 5★
@@ -270,21 +273,17 @@ function varied(list, max) {
   return out;
 }
 
-const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D'];
 export function recommendTeams(ownedIds, withId = null) {
-  const owned = new Set(ownedIds), full = [], near = [];
+  const owned = new Set(ownedIds), full = [], near = [], far = [];
   for (const t of TEAMS) {
     if (withId && !t.members.includes(withId)) continue;
     const missing = t.members.filter((m) => !owned.has(m));
     if (missing.length === 0) full.push(t);
-    else if (missing.length === 1 && missing[0] !== withId) near.push({ ...t, missing: missing[0] });
+    else if (missing.length === 1 && missing[0] !== withId) near.push({ ...t, missing });
+    else if (withId && !missing.includes(withId)) far.push({ ...t, missing }); // solo al buscar un personaje concreto
   }
   const pick = (l, max) => (withId ? l.slice(0, max) : varied(l, max));
-  // Los de guías no tienen DPS comparable: van aparte, primero los mejor valorados y los de personajes más nuevos
-  const newest = (t) => Math.max(...t.members.map((m) => (m === 'traveler' ? 0 : charMap[m].avatarId)));
-  const web = (l) => l.filter((t) => !t.db).sort((a, b) => TIERS.indexOf(a.tier ?? 'B') - TIERS.indexOf(b.tier ?? 'B') || newest(b) - newest(a));
-  const sim = (l) => l.filter((t) => t.db);
-  return { total: full.length, simulated: sim(full).length, full: pick(sim(full), 15), near: pick(sim(near), 8), guides: [...pick(web(full), 12), ...pick(web(near), 8)] };
+  return { total: full.length, full: pick(full, 15), near: pick(near, withId ? 15 : 8), far: far.slice(0, 20).sort((a, b) => a.missing.length - b.missing.length) };
 }
 
 // Compara constelaciones y arma del jugador con las de la simulación publicada, para avisar cuando no hay cifra exacta.
@@ -294,11 +293,11 @@ export function compareGear(team, builds) {
   team.gear?.forEach((g, i) => {
     const id = team.members[i], b = builds?.[id], name = CHARACTERS.find((c) => c.id === id)?.name;
     if (!b || b.cons == null || id === 'traveler') return;
-    if (b.cons !== g.c) (b.cons > g.c ? better : worse).push(`${name}: C${b.cons} en vez de C${g.c}`);
+    if (g.c != null && b.cons !== g.c) (b.cons > g.c ? better : worse).push(`${name}: C${b.cons} en vez de C${g.c}`);
     const stars = (n) => WEAPONS.find((w) => w.name === n)?.rarity ?? 0, w = b.weapon;
     if (!w || !stars(w.name) || !stars(g.w)) return;
-    const diff = w.name === g.w ? w.refine - g.r : stars(w.name) - stars(g.w);
-    if (diff) (diff > 0 ? better : worse).push(`${name}: ${w.name} (${stars(w.name)}★ R${w.refine}) en vez de ${g.w} (${stars(g.w)}★ R${g.r})`);
+    const diff = w.name === g.w ? w.refine - (g.r ?? w.refine) : stars(w.name) - stars(g.w);
+    if (diff) (diff > 0 ? better : worse).push(`${name}: ${w.name} (${stars(w.name)}★ R${w.refine}) en vez de ${g.w} (${stars(g.w)}★${g.r ? ` R${g.r}` : ''})`);
   });
   return { better, worse, verdict: better.length && worse.length ? 'mixed' : better.length ? 'more' : worse.length ? 'less' : null };
 }

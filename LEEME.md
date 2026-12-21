@@ -11,7 +11,7 @@
 5. `npm run publicar` crea el instalador y lo publica: las apps instaladas ofrecerán actualizarse
 
 Las guías están en `src/guides.json` (con el enlace a la fuente de cada una).
-`npm run equipos` vuelve a descargar los equipos: los simulados, con su DPS, de la base de KQM, y los de personajes nuevos aún sin simular de genshin-builds.com.
+`npm run equipos` vuelve a descargar los equipos: los simulados, con su DPS, de la base de KQM, y los muy nuevos, que KQM aún no tiene, de los cálculos de gwisted.com.
 
 El DPS personal lo calcula [gcsim](https://github.com/genshinsim/gcsim) 2.52.1 (licencia AGPL-3.0, en `gcsim/LICENSE`), incluido sin modificar en `gcsim/`. Para personajes o armas nuevos, sustituye `gcsim/gcsim.exe` por la versión reciente de su página oficial.
 

@@ -33,9 +33,7 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
       <button onClick={onToggle} aria-expanded={open} className="w-full p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left hover:bg-slate-800/40 transition-colors">
         <div className="shrink-0">
-          {team.dps
-            ? <p className="text-xl font-black text-emerald-400">{team.dps.toLocaleString('es')} <span className="text-xs font-semibold">DPS</span></p>
-            : <p className="text-sm font-bold text-slate-300">DPS sin publicar{team.tier && <span className="ml-2 px-2 py-0.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-300 text-xs font-black">{team.tier}</span>}</p>}
+          <p className="text-xl font-black text-emerald-400">{team.dps.toLocaleString('es')} <span className="text-xs font-semibold">DPS</span></p>
           {team.needs && <p className="text-xs text-amber-300">Cifra con {team.needs}</p>}
           {personal?.dps && (
             <p className="text-sm font-bold text-amber-300">
@@ -52,14 +50,14 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
             </div>
           )}
           {team.db && !rank && <p className="text-[11px] font-bold text-slate-400">Sin rango</p>}
-          <p className="text-[11px] text-slate-400">{team.db ? `Simulado en gcsim${team.year ? ` • ${team.year}` : ''}` : 'Recomendado en guías'}{team.rotation ? (team.explained || !team.db ? ' • rotación explicada' : ' • con rotación') : ''}</p>
+          <p className="text-[11px] text-slate-400">{team.db ? `Simulado en gcsim${team.year ? ` • ${team.year}` : ''}` : `Cálculo de Gwisted${team.beta ? ' • datos de la beta' : ''}`}{team.rotation ? (team.explained ? ' • rotación explicada' : ' • con rotación') : ''}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {team.members.map((id) => (
-            <span key={id} className={`flex items-center gap-2 pr-3 pl-1.5 py-1 rounded-xl border ${id === team.missing ? 'bg-rose-500/10 border-rose-500/40 border-dashed text-rose-300' : 'bg-slate-800/90 border-slate-700 text-white'}`}>
+            <span key={id} className={`flex items-center gap-2 pr-3 pl-1.5 py-1 rounded-xl border ${team.missing?.includes(id) ? 'bg-rose-500/10 border-rose-500/40 border-dashed text-rose-300' : 'bg-slate-800/90 border-slate-700 text-white'}`}>
               <CharacterAvatar character={charMap[id]} size="xs" rounded="rounded-lg" />
-              <span className="text-xs font-semibold">{charMap[id].name}{id === team.missing ? ' (te falta)' : builds?.[id]?.cons != null ? ` C${builds[id].cons}` : ''}</span>
-              {id !== team.missing && <ArtifactMark known={!!builds?.[id]} />}
+              <span className="text-xs font-semibold">{charMap[id].name}{team.missing?.includes(id) ? ' (te falta)' : builds?.[id]?.cons != null ? ` C${builds[id].cons}` : ''}</span>
+              {!team.missing?.includes(id) && <ArtifactMark known={!!builds?.[id]} />}
             </span>
           ))}
           {open ? <ChevronUp className="w-5 h-5 text-slate-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
@@ -90,17 +88,17 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
                   const g = team.gear[i];
                   return (
                     <div key={id} className="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs space-y-1">
-                      <p className="font-bold text-white">{charMap[id].name} <span className="text-slate-400 font-normal">C{g.c}{g.el && <> • <span className="capitalize">{g.el}</span></>}</span></p>
+                      <p className="font-bold text-white">{charMap[id].name} <span className="text-slate-400 font-normal">C{g.c ?? '?'}{g.el && <> • <span className="capitalize">{g.el}</span></>}</span></p>
                       {team.split && (
                         <>
                           <p className="text-emerald-400 font-bold">{team.split.dps[i].toLocaleString('es')} DPS ({Math.round((team.split.dps[i] / team.split.dps.reduce((a, b) => a + b)) * 100)}%)</p>
                           <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div className="h-full bg-emerald-400" style={{ width: `${(team.split.dps[i] / Math.max(...team.split.dps)) * 100}%` }} /></div>
-                          <p className="text-slate-400">En campo: {team.split.field[i]}% del tiempo</p>
+                          {team.split.field && <p className="text-slate-400">En campo: {team.split.field[i]}% del tiempo</p>}
                         </>
                       )}
                       {personal?.dps && <p className="text-amber-300 font-bold">{personal.mine[i] ? 'Tu equipo' : 'Equipo estándar'}: {personal.split[i].toLocaleString('es')} DPS</p>}
-                      <p className="text-amber-300">{g.w} R{g.r}</p>
-                      <p className="text-slate-300">{g.s || 'Piezas sueltas'}</p>
+                      <p className="text-amber-300">{g.w}{g.r && ` R${g.r}`}</p>
+                      <p className="text-slate-300">{g.s || (team.db ? 'Piezas sueltas' : 'Artefactos sin especificar')}</p>
                       <p className="pt-1 border-t border-slate-800 text-sky-300">{gearText(builds?.[id]) ? `Tú llevas: ${gearText(builds[id])}` : 'Tú llevas: ? (sin leer)'}</p>
                     </div>
                   );
@@ -122,11 +120,11 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
                   </div>
                 </div>
               ))}
-              <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{team.db && !team.explained && ' Secuencia traducida automáticamente de la simulación.'}</p>
+              <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{!team.explained && (team.db ? ' Secuencia traducida automáticamente de la simulación.' : ' tE = pulsación corta, hE = mantener, D = esquivar; lo que va entre paréntesis es opcional.')}</p>
             </div>
           ) : team.desc && <p className="text-xs text-slate-400">Notas del autor (en inglés): {team.desc}</p>}
-          {!team.db && !team.rotation && <p className="text-xs text-slate-400">{team.tier && `Valoración ${team.tier} según genshin-builds.com. `}Nadie ha publicado aún una simulación de este equipo, así que no hay DPS ni rango fiables.</p>}
-          <a href={team.url} target="_blank" rel="noreferrer" className="inline-block text-xs text-sky-400 hover:underline">{team.db ? 'Ver la simulación completa' : 'Ver la guía'}</a>
+          {!team.db && <p className="text-xs text-slate-400">{team.beta ? 'Calculado con datos de la beta: puede cambiar con la versión final. ' : ''}{team.gear.some((g) => g.c == null) ? 'La fuente no indica todas las constelaciones (C?). ' : ''}No tiene rango ni DPS personal porque KQM aún no publica su simulación.</p>}
+          <a href={team.url} target="_blank" rel="noreferrer" className="inline-block text-xs text-sky-400 hover:underline">{team.db ? 'Ver la simulación completa' : 'Ver el cálculo en Gwisted'}</a>
         </div>
       )}
     </div>
