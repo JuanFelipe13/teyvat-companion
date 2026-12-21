@@ -19,18 +19,21 @@ else for (let skip = 0; ; skip += 100) {
   if (!data?.length) break;
   entries.push(...data);
 }
-const best = new Map(), stats = {};
+const best = new Map(), withCons = new Map(), stats = {};
 // Posiciones de cada stat final en los datos de gcsim
 const STAT = { def: [2, 1], hp: [3, 1], atk: [5, 1], er: [7, 100], em: [8, 1], cr: [9, 100], cd: [10, 100] };
 for (const e of entries) {
   const s = e.summary, ids = s.team.map((t) => idOf(t.name));
-  // Solo equipos verificados, 4 personajes, un objetivo y 5★ sin constelaciones
+  // Solo equipos verificados, 4 personajes y un objetivo
   if (s.target_count !== 1 || !e.accepted_tags?.includes(1) || ids.length !== 4 || new Set(ids).size !== 4 || ids.some((i) => !chars[i])) continue;
-  if (s.team.some((t, i) => t.cons > 0 && chars[ids[i]].rarity === 5 && ids[i] !== 'traveler')) continue;
-  s.team.forEach((t, i) => t.snapshot && (stats[ids[i]] ??= []).push({ dps: s.mean_dps_per_target, v: t.snapshot }));
+  // Se prefieren los 5★ sin constelaciones; con C1 o C2 solo valen si no hay otra simulación de ese equipo
+  const cons = Math.max(...s.team.map((t, i) => (chars[ids[i]].rarity === 5 && ids[i] !== 'traveler' ? t.cons ?? 0 : 0)));
+  if (cons > 2) continue;
+  const into = cons ? withCons : best;
+  if (!cons) s.team.forEach((t, i) => t.snapshot && (stats[ids[i]] ??= []).push({ dps: s.mean_dps_per_target, v: t.snapshot }));
   const k = [...ids].sort().join();
-  if (best.get(k)?.dps >= s.mean_dps_per_target) continue;
-  best.set(k, {
+  if (into.get(k)?.dps >= s.mean_dps_per_target) continue;
+  into.set(k, {
     db: e._id, dps: Math.round(s.mean_dps_per_target), members: ids, year: new Date(+e.create_date * 1000).getUTCFullYear() || null, desc: (e.description ?? '').replace(/\s+/g, ' ').slice(0, 240),
     rot: parseRotation(e.config ?? '', s.team.map((t) => t.name)),
     gear: s.team.map((t) => ({
@@ -40,6 +43,7 @@ for (const e of entries) {
     }))
   });
 }
+for (const [k, t] of withCons) if (!best.has(k)) best.set(k, t);
 const teams = [...best.values()].sort((a, b) => b.dps - a.dps);
 if (teams.length < 1000) throw new Error('Llegaron muy pocos equipos; no se guarda nada.');
 writeFileSync('src/teams.json', JSON.stringify(teams));

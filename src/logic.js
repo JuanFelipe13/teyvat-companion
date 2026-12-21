@@ -1,6 +1,7 @@
 import data from './gamedata.json' with { type: 'json' };
 import research from './guides.json' with { type: 'json' };
 import simulated from './teams.json' with { type: 'json' };
+import webTeams from './webteams.json' with { type: 'json' };
 
 import { simKey } from './personal.js';
 import details from './details.json' with { type: 'json' };
@@ -15,10 +16,14 @@ function withRealStats(g, sim) {
 export const CHARACTERS = data.characters.map((c) => ({ ...c, guide: withRealStats(research.guides[c.id] ?? null, simStats[c.id]) }));
 export const charMap = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
 export const SETS = data.sets, WEAPONS = data.weapons;
+const teamKey = (t) => [...t.members].sort().join();
+const simKeys = new Set(simulated.map(teamKey));
+// Las 5★ con constelaciones en la simulación: ese DPS no se alcanza sin ellas
+const consOf = (t) => t.members.flatMap((id, i) => (t.gear[i].c && id !== 'traveler' && charMap[id].rarity === 5 ? `${charMap[id].name} C${t.gear[i].c}` : [])).join(' y ');
 export const TEAMS = [
-  ...simulated.map((t) => ({ ...t, id: t.db, url: `https://db.kqm.gg/db/${t.db}`, rotation: research.rotations[t.db] ?? t.rot?.map(([i, action]) => ({ member: t.members[i], action })) ?? null, explained: !!research.rotations[t.db], split: details[t.db] ?? null })),
-  ...research.webTeams.map((t) => ({ ...t, id: `web-${t.members.join('-')}` }))
-    .filter((t, i, all) => all.findIndex((x) => x.id === t.id) === i)
+  ...simulated.map((t) => ({ ...t, id: t.db, url: `https://db.kqm.gg/db/${t.db}`, rotation: research.rotations[t.db] ?? t.rot?.map(([i, action]) => ({ member: t.members[i], action })) ?? null, needs: consOf(t), explained: !!research.rotations[t.db], split: details[t.db] ?? null })),
+  ...[...research.webTeams, ...webTeams].filter((t, i, all) => !simKeys.has(teamKey(t)) && all.findIndex((x) => teamKey(x) === teamKey(t)) === i)
+    .map((t) => ({ ...t, tier: t.tier ?? webTeams.find((w) => teamKey(w) === teamKey(t))?.tier, id: `web-${t.members.join('-')}` }))
 ].sort((a, b) => (b.dps ?? 0) - (a.dps ?? 0));
 export const PIECES = ['Flor', 'Pluma', 'Reloj', 'Cáliz', 'Corona'];
 
@@ -265,6 +270,7 @@ function varied(list, max) {
   return out;
 }
 
+const TIERS = ['SS', 'S', 'A', 'B', 'C', 'D'];
 export function recommendTeams(ownedIds, withId = null) {
   const owned = new Set(ownedIds), full = [], near = [];
   for (const t of TEAMS) {
@@ -273,12 +279,12 @@ export function recommendTeams(ownedIds, withId = null) {
     if (missing.length === 0) full.push(t);
     else if (missing.length === 1 && missing[0] !== withId) near.push({ ...t, missing: missing[0] });
   }
-  // Los equipos de guías no tienen un DPS comparable y no compiten, pero siempre se muestran
-  const pick = (l, max) => {
-    const sim = l.filter((t) => t.db);
-    return [...(withId ? sim.slice(0, max) : varied(sim, max)), ...l.filter((t) => !t.db)];
-  };
-  return { total: full.length, full: pick(full, 15), near: pick(near, 8) };
+  const pick = (l, max) => (withId ? l.slice(0, max) : varied(l, max));
+  // Los de guías no tienen DPS comparable: van aparte, primero los mejor valorados y los de personajes más nuevos
+  const newest = (t) => Math.max(...t.members.map((m) => (m === 'traveler' ? 0 : charMap[m].avatarId)));
+  const web = (l) => l.filter((t) => !t.db).sort((a, b) => TIERS.indexOf(a.tier ?? 'B') - TIERS.indexOf(b.tier ?? 'B') || newest(b) - newest(a));
+  const sim = (l) => l.filter((t) => t.db);
+  return { total: full.length, simulated: sim(full).length, full: pick(sim(full), 15), near: pick(sim(near), 8), guides: [...pick(web(full), 12), ...pick(web(near), 8)] };
 }
 
 // Compara constelaciones y arma del jugador con las de la simulación publicada, para avisar cuando no hay cifra exacta.

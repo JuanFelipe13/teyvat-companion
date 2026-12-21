@@ -25,6 +25,11 @@ for (const t of L.TEAMS) {
   if (t.split) assert(Math.abs(t.split.dps.reduce((a, b) => a + b) / t.dps - 1) < 0.06, `${t.id}: desglose`);
 }
 const own = ['raiden', 'xiangling', 'bennett', 'xingqiu', 'nahida'];
+for (const c of L.CHARACTERS) assert(L.TEAMS.some((t) => t.members.includes(c.id)), `${c.id}: sin equipos`);
+assert.equal(new Set(L.TEAMS.map((t) => [...t.members].sort().join())).size, L.TEAMS.length, 'equipos repetidos');
+assert(L.TEAMS.every((t) => !t.gear || t.gear.every((g, i) => g.c <= 2 || L.charMap[t.members[i]].rarity === 4 || t.members[i] === 'traveler')));
+const fresh = L.recommendTeams(['vesna', 'odette', 'vodyanitsa', 'anastasya', 'danica', 'alyosha']);
+assert(fresh.guides[0].tier === 'SS' && !fresh.guides[0].missing && fresh.full.every((t) => t.db));
 const rec = L.recommendTeams(own);
 assert(rec.full.length && rec.full.every((t) => t.members.every((m) => own.includes(m))));
 assert(rec.near.every((t) => t.members.filter((m) => !own.includes(m)).join() === t.missing));

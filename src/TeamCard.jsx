@@ -35,7 +35,8 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
         <div className="shrink-0">
           {team.dps
             ? <p className="text-xl font-black text-emerald-400">{team.dps.toLocaleString('es')} <span className="text-xs font-semibold">DPS</span></p>
-            : <p className="text-sm font-bold text-slate-300">DPS sin publicar</p>}
+            : <p className="text-sm font-bold text-slate-300">DPS sin publicar{team.tier && <span className="ml-2 px-2 py-0.5 rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-300 text-xs font-black">{team.tier}</span>}</p>}
+          {team.needs && <p className="text-xs text-amber-300">Cifra con {team.needs}</p>}
           {personal?.dps && (
             <p className="text-sm font-bold text-amber-300">
               {personal.mine.every(Boolean) ? 'El tuyo' : `Con lo tuyo en ${personal.mine.filter(Boolean).length} de 4`}: {personal.dps.toLocaleString('es')} ({Math.round((personal.dps / team.dps) * 100)}%)
@@ -124,6 +125,7 @@ export default function TeamCard({ team, builds, personal, open, onToggle }) {
               <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{team.db && !team.explained && ' Secuencia traducida automáticamente de la simulación.'}</p>
             </div>
           ) : team.desc && <p className="text-xs text-slate-400">Notas del autor (en inglés): {team.desc}</p>}
+          {!team.db && !team.rotation && <p className="text-xs text-slate-400">{team.tier && `Valoración ${team.tier} según genshin-builds.com. `}Nadie ha publicado aún una simulación de este equipo, así que no hay DPS ni rango fiables.</p>}
           <a href={team.url} target="_blank" rel="noreferrer" className="inline-block text-xs text-sky-400 hover:underline">{team.db ? 'Ver la simulación completa' : 'Ver la guía'}</a>
         </div>
       )}

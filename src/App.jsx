@@ -781,10 +781,11 @@ export default function App() {
               </details>
               {[
                 ['Los que ya puedes armar', analyzedTeams.full, 'text-emerald-400'],
-                ['Te falta 1 personaje', analyzedTeams.near, 'text-amber-300']
+                ['Te falta 1 personaje', analyzedTeams.near, 'text-amber-300'],
+                ['De guías, aún sin simular: equipos y personajes nuevos', analyzedTeams.guides, 'text-sky-400']
               ].map(([title, list, color]) => (
                 <div key={title} className="space-y-3">
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.total.toLocaleString('es')}` : list.length})</h3>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.simulated.toLocaleString('es')} simulados` : list.length})</h3>
                   {!list.length && <p className="text-sm text-slate-400">No hay equipos con esa selección. Marca más personajes en Mi Roster.</p>}
                   {sortTeams(list).map((team) => (
                     <TeamCard key={team.id} team={team} builds={account?.builds} personal={personal[team.db]} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />

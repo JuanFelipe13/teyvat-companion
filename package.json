@@ -1,7 +1,7 @@
 {
   "name": "teyvat-companion",
   "productName": "Teyvat Companion",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Compañero de escritorio para Genshin Impact",
   "author": "Teyvat Companion",
   "private": true,
@@ -9,7 +9,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "datos": "node scripts/update-data.mjs",
-    "equipos": "node scripts/update-teams.mjs && node scripts/update-details.mjs",
+    "equipos": "node scripts/update-web.mjs && node scripts/update-teams.mjs && node scripts/update-details.mjs",
     "test": "node test/check.mjs",
     "build": "vite build",
     "start": "vite build && electron .",
