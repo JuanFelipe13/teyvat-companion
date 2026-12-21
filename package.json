@@ -1,0 +1,65 @@
+{
+  "name": "teyvat-companion",
+  "productName": "Teyvat Companion",
+  "version": "1.6.0",
+  "description": "Compañero de escritorio para Genshin Impact",
+  "author": "Teyvat Companion",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "datos": "node scripts/update-data.mjs",
+    "equipos": "node scripts/update-teams.mjs && node scripts/update-details.mjs",
+    "test": "node test/check.mjs",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "instalador": "vite build && electron-builder --win nsis --publish never",
+    "publicar": "node scripts/publicar.mjs"
+  },
+  "build": {
+    "appId": "local.teyvat.companion",
+    "publish": { "provider": "github", "owner": "JuanFelipe13", "repo": "teyvat-companion" },
+    "files": [
+      "dist/**",
+      "electron/**"
+    ],
+    "asarUnpack": [
+      "electron/*.ps1"
+    ],
+    "extraResources": [
+      {
+        "from": "gcsim",
+        "to": "gcsim"
+      }
+    ],
+    "directories": {
+      "output": "instalador"
+    },
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "artifactName": "Teyvat-Companion-Instalador.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": "always"
+    }
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
