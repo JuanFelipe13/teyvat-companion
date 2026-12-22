@@ -88,53 +88,111 @@ export function lev(a, b) {
   }
   return row[b.length];
 }
+// Iguala las letras que el lector confunde (rn/m, l/I/1, O/0, S/5, B/8, G/6, Z/2): se aplica a los dos textos que se comparan
+const SAME = { l: 'i', 1: 'i', 0: 'o', 5: 's', 8: 'b', 6: 'g', 2: 'z' };
+const fold = (s) => norm(s.replace(/\|/g, 'l')).replace(/[l105862]/g, (c) => SAME[c]).replace(/rn/g, 'm');
+// "10" es como lee a veces el OCR de Windows un "HP" pequeño
 const LABELS = [
   ['Prob. CRIT', 'probcrit', 'critrate'], ['Daño CRIT', 'danocrit', 'critdmg'],
   ['Recarga de Energía', 'recargadeenergia', 'energyrecharge'], ['Maestría Elemental', 'maestriaelemental', 'elementalmastery'],
-  ['Bono Curación', 'bonodecuracion', 'healingbonus'], ['Vida', 'vida', 'hp'], ['ATQ', 'atq', 'atk', 'ato', 'at0', 'atg'], ['DEF', 'def']
-];
+  ['Bono Curación', 'bonodecuracion', 'healingbonus'], ['Vida', 'vida', 'hp', '10'], ['ATQ', 'atq', 'atk', 'ato', 'atg'], ['DEF', 'def']
+].map(([stat, ...keys]) => [stat, ...keys.map(fold)]);
 function matchLabel(text) {
-  const t = norm(text);
+  const t = fold(text.replace(/^\S\s+/, '')); // sin la viñeta, que a veces se lee como una letra
   if (t.length < 2 || t.length > 28) return null;
-  const el = /(bon|dmg|dano)/.test(t) && t.match(/pyro|hydro|electro|dendro|anemo|cryo|geo|fisico|physical/);
-  if (el) return `Bono Daño ${/fis|phy/.test(el[0]) ? 'Físico' : el[0][0].toUpperCase() + el[0].slice(1)}`;
+  const el = /(bon|dmg|dano)/.test(t) && t.match(/pyro|hydro|eiectro|dendro|anemo|cryo|geo|fisico|physicai/)?.[0];
+  if (el) return `Bono Daño ${/fis|phy/.test(el) ? 'Físico' : ELEMENTS.find((e) => fold(e) === el)}`;
   for (const [stat, ...keys] of LABELS) if (keys.some((k) => t === k || (k.length > 6 && lev(t, k) <= 2))) return stat;
   return null;
 }
 const FLAT = { Vida: 'Vida plana', ATQ: 'ATQ plano', DEF: 'DEF plana' };
 
-function parseSub(text, needPlus = true) {
-  const m = text.match(needPlus ? /^(.{2,}?)\s*\+\s*([\dIlO|][\dIlO|.,\s]*)(.*)$/ : /^(\D{2,}?)\s*(\d[\d.,\s]*)(.*)$/);
+// ¿Puede salir ese valor sumando tiradas? Cada una vale el 70, 80, 90 o 100 % de la máxima (en 4★, 0,8 veces la de 5★ y una tirada menos).
+function possible({ name, value }, stars = 5) {
+  const step = (ROLL[name] * (stars === 5 ? 1 : 0.8)) / 10, half = isPercent(name) ? 0.05 : 0.5;
+  for (let n = 1; n <= stars + 1; n++) for (let t = 7 * n; t <= 10 * n; t++) if (Math.abs(value - t * step) <= half + 0.0065 * n) return true;
+  return false;
+}
+// Cifras que el lector cambia por otras parecidas
+const TWINS = { 0: '68', 1: '7', 3: '8', 5: '6', 6: '058', 7: '1', 8: '036' };
+function rereadings({ name, value }) {
+  const text = isPercent(name) ? value.toFixed(1) : String(value), out = new Set();
+  [...text].forEach((c, i) => { for (const d of TWINS[c] ?? '') out.add(+(text.slice(0, i) + d + text.slice(i + 1))); });
+  return [...out];
+}
+
+// Un número con las letras que el lector pone en lugar de cifras: "IO.I", "10.S", "5.B"
+const D = '[\\dIilOoSsBGZz|]', NUM = `${D}+(?:\\s?[.,\\s]\\s?${D}{1,3})?(?![A-Za-z])`;
+const DIGIT = { I: 1, i: 1, l: 1, '|': 1, O: 0, o: 0, S: 5, s: 5, B: 8, G: 6, Z: 2, z: 2 };
+const WITH_PLUS = new RegExp(`^(.{2,}?)\\s*\\+\\s*(${NUM})(.*)$`), NO_PLUS = /^(\D{2,}?)\s*(\d[\d.,\s]*)(.*)$/;
+const ONLY_VALUE = new RegExp(`^\\+\\s*${NUM}\\s*(%|$)`);
+function parseSub(text, needPlus = true, anyValue = false) {
+  const m = text.match(needPlus ? WITH_PLUS : NO_PLUS);
   const label = m && matchLabel(m[1]);
   if (!label) return null;
-  // Confusiones típicas del lector: "10.1" -> "IO.I" y "5.3%" -> "5.396"
-  const num = m[2].replace(/\s/g, '').replace(/[Il|]/g, '1').replace(/O/g, '0');
+  const num = m[2].replace(/\s*([.,])\s*/, '$1').trim().replace(/[^\d.,\s]/g, (c) => DIGIT[c]);
   const dec = num.match(/^(\d{1,2})[.,](\d)/);
   const thousands = /^1[.,]\d{3}$/.test(num); // solo la Vida plana llega a miles, y ningún porcentaje baja de 2
   const always = ['Prob. CRIT', 'Daño CRIT', 'Recarga de Energía'].includes(label);
   const pct = always || (label in FLAT && !thousands && (!!dec || /^\s*[%°]/.test(m[3])));
   const name = label in FLAT ? (pct ? `${label}%` : FLAT[label]) : label;
   if (!ROLL[name]) return null;
-  // Los porcentajes siempre llevan un decimal: si el lector perdió el punto, se recupera.
+  // Los porcentajes siempre llevan un decimal: si el lector perdió el punto, se recupera. El "%" a veces se lee "96".
   const digits = num.replace(/\D/g, '');
-  const value = !pct ? +digits : dec ? +`${dec[1]}.${dec[2]}` : +(digits.length > 3 ? digits.replace(/96$/, '') : digits) / 10;
-  return value >= ROLL[name] * 0.5 && value <= ROLL[name] * 6 * 1.02 ? { name, value } : null;
+  const value = !pct ? +digits : dec ? +`${dec[1]}.${dec[2]}` : digits.length === 1 ? +digits : +(digits.length > 3 ? digits.replace(/96$/, '') : digits) / 10;
+  return anyValue || (value >= ROLL[name] * 0.5 && value <= ROLL[name] * 6 * 1.02) ? { name, value } : null;
 }
 
-function matchSet(text) {
-  const t = norm(text);
-  let best = null;
-  for (const s of SETS) for (const k of [norm(s.es), norm(s.en)]) {
-    if (t.length < k.length * 0.85) continue;
-    const d = lev(t.slice(0, k.length), k) / k.length;
-    if (d <= 0.2 && (!best || d < best.d)) best = { d, set: s.es };
-  }
-  return best?.set ?? null;
+// Deja una substat por línea: separa "Prob. CRIT+10.5% ATQ+33" y junta el nombre con su valor si salieron por separado
+function tidy(rawLines) {
+  const lines = rawLines.flatMap((l) => {
+    const words = l.text.trim().replace(/†|\s[tT]\s?(?=\d)/g, '+').split(/\s+/), parts = [[]];
+    words.forEach((w, i) => {
+      const rest = words.slice(i).join(' ');
+      if (/\+\s*\S/.test(parts.at(-1).join(' ')) && /^[^\d+(]/.test(w) && matchLabel(rest.split('+')[0]) && rest.includes('+')) parts.push([]);
+      parts.at(-1).push(w);
+    });
+    return parts.map((p) => ({ ...l, text: p.join(' ') }));
+  }).sort((a, b) => a.y - b.y);
+  const used = new Set();
+  const joined = lines.map((v) => {
+    if (!ONLY_VALUE.test(v.text)) return v;
+    const names = lines.filter((n) => !used.has(n) && !n.text.includes('+') && matchLabel(n.text));
+    const row = names.filter((n) => Math.abs(n.y + n.h / 2 - v.y - v.h / 2) < 0.6 * v.h && n.x < v.x && v.x - n.x < 25 * v.h).sort((a, b) => b.x - a.x)[0];
+    const n = row ?? names.filter((n) => v.y > n.y && v.y - n.y < 2 * n.h && Math.abs(n.x - v.x) < 4 * n.h).at(-1);
+    if (!n || !parseSub(n.text + v.text)) return v; // el nivel ("+20") no es el valor de la stat principal
+    used.add(n);
+    return { ...n, text: `${n.text}${v.text}` };
+  });
+  return joined.filter((l) => !used.has(l)).sort((a, b) => a.y - b.y);
 }
-const SLOT = [[/^(flor|flower)/, 'Flor'], [/^(pluma|plume)/, 'Pluma'], [/^(arenas|sands)/, 'Reloj'], [/^(caliz|goblet)/, 'Cáliz'], [/^(tiara|corona|circlet)/, 'Corona']];
+
+const SET_KEYS = SETS.flatMap((s) => [s.es, s.en].map((k) => ({ set: s.es, key: fold(k) })));
+const PIECE_KEYS = SETS.flatMap((s) => Object.entries(s.pieces ?? {}).flatMap(([slot, names]) => names.map((k) => ({ set: s.es, slot, key: fold(k) }))));
+// Parecido (0 a 1) de cada nombre con lo que hay en esas líneas, solas o de dos en dos por si el nombre salió partido
+function matchNames(lines, keys) {
+  const texts = lines.flatMap((l, i) => {
+    const next = lines[i + 1], one = [{ l, text: l.text }];
+    return next && next.y - l.y < 2.5 * l.h ? [...one, { l, text: `${l.text} ${next.text}` }] : one;
+  }).map(({ l, text }) => ({ l, t: fold(text.replace(/^\W*\(?\d\)\s*/, '').replace(/\s*[:;(].*$/, '')) }));
+  const hits = [];
+  for (const k of keys) for (const { l, t } of texts) {
+    const max = Math.max(t.length, k.key.length);
+    if (Math.abs(t.length - k.key.length) > 0.22 * max) continue;
+    const d = lev(t, k.key) / max;
+    if (d <= 0.22) hits.push({ ...k, l, score: 1 - d });
+  }
+  return hits.sort((a, b) => b.score - a.score);
+}
+// El mejor, salvo que otro distinto quede casi empatado
+function clear(hits, field) {
+  const second = hits.find((h) => h[field] !== hits[0][field]);
+  return hits.length && (!second || hits[0].score - second.score >= 0.08) ? hits[0][field] : null;
+}
+const SLOT = [[/^(fior|fiower)/, 'Flor'], [/^(piuma|piume)/, 'Pluma'], [/^(arenas|sands)/, 'Reloj'], [/^(caiiz|gobiet)/, 'Cáliz'], [/^(tiara|corona|circiet)/, 'Corona']];
 
 export function parseArtifact(rawLines) {
-  const lines = rawLines.map((l) => ({ ...l, text: l.text.trim() })).sort((a, b) => a.y - b.y);
+  const lines = tidy(rawLines);
   const near = (a, b) => Math.abs(a.x - b.x) < 4 * a.h;
   // Agrupa las substats por columna; si hay dos fichas en pantalla gana la más completa y, a igualdad, la de la derecha.
   const groups = [];
@@ -145,17 +203,23 @@ export function parseArtifact(rawLines) {
   };
   for (const l of lines) { const sub = parseSub(l.text); if (sub) add(l, sub); }
   groups.sort((a, b) => b.length - a.length || b[0].x - a[0].x);
-  const group = groups[0];
+  let group = groups[0];
   if (!group || group.length < 2) return null;
-  const first = group[0];
-  // Líneas donde el lector perdió el "+", solo entre las que rodean a las ya encontradas
+  const column = lines.filter((l) => Math.abs(l.x - group[0].x) < 12 * group[0].h);
+  // Debajo del nombre del set van sus efectos ("ATQ +18%"), que no son substats
+  const setHits = matchNames(column.filter((l) => l.y > group[0].y), SET_KEYS);
+  if (setHits.length) group = group.filter((g) => g.y < setHits[0].l.y);
+  if (group.length < 2) return null;
+  // Líneas donde el lector perdió el "+" o leyó una cifra disparatada, solo entre las que rodean a las ya encontradas
+  const top = group[0];
   for (const l of lines) {
-    if (group.length >= 4 || !near(first, l) || l.y <= first.y || l.y - group.at(-1).y > 3 * l.h) continue;
-    const sub = !l.text.includes('+') && parseSub(l.text, false);
-    if (sub && !group.some((s) => s.sub.name === sub.name)) group.push({ ...l, sub });
+    if (group.length >= 4 || !near(top, l) || (setHits.length && l.y >= setHits[0].l.y)) continue;
+    if (l.y < top.y ? top.y - l.y > 2.2 * l.h : l.y - Math.max(...group.map((g) => g.y)) > 3 * l.h) continue;
+    const plus = l.text.includes('+'), sub = parseSub(l.text, plus, plus);
+    if (sub && (plus || l.y > top.y || possible(sub)) && !group.some((s) => s.sub.name === sub.name)) group.push({ ...l, sub });
   }
-  const last = Math.max(...group.map((g) => g.y));
-  const column = lines.filter((l) => Math.abs(l.x - first.x) < 12 * first.h);
+  group.sort((a, b) => a.y - b.y);
+  const first = group[0];
   const above = column.filter((l) => l.y < first.y - first.h / 2).reverse();
 
   let mainLine, label;
@@ -163,19 +227,38 @@ export function parseArtifact(rawLines) {
     label = !l.text.includes('+') && matchLabel(l.text.replace(/\s*\d[\d.,\s]*%?\s*$/, ''));
     if (label) { mainLine = l; break; }
   }
-  let piece = null;
-  for (const l of above) { piece = SLOT.find(([re]) => re.test(norm(l.text)))?.[1]; if (piece && (!mainLine || l.y <= mainLine.y + l.h)) break; piece = null; }
   const warnings = [];
+  // El nombre de la pieza, arriba de la ficha, dice a la vez el set y el hueco
+  const pieceHits = matchNames([...above].reverse(), PIECE_KEYS);
+  const named = clear(pieceHits, 'slot');
+  let piece = null;
+  for (const l of above) { piece = SLOT.find(([re]) => re.test(fold(l.text)))?.[1]; if (piece && (!mainLine || l.y <= mainLine.y + l.h)) break; piece = null; }
+  if (piece && named && piece !== named) warnings.push('El tipo de pieza no está claro: revísalo.');
+  piece ??= named;
   if (!piece) {
     piece = label?.startsWith('Bono Daño') ? 'Cáliz' : ['Prob. CRIT', 'Daño CRIT', 'Bono Curación'].includes(label) ? 'Corona' : null;
     if (!piece) { piece = 'Reloj'; warnings.push('No pude leer el tipo de pieza: revísalo.'); }
   }
   let mainStat = piece === 'Flor' ? 'Vida plana' : piece === 'Pluma' ? 'ATQ plano' : label in FLAT ? `${label}%` : label;
   if (!MAIN_STATS[piece].includes(mainStat)) { mainStat = MAIN_STATS[piece][0]; warnings.push('No pude leer la stat principal: revísala.'); }
-  const set = column.filter((l) => l.y > last).map((l) => matchSet(l.text)).find(Boolean) ?? null;
+  // Nombre del set y nombre de la pieza se suman como pruebas del mismo set
+  const best = (hits, set) => hits.find((h) => h.set === set)?.score ?? 0;
+  const proof = [...new Set([...setHits, ...pieceHits].map((h) => h.set))]
+    .map((name) => ({ set: name, score: best(setHits, name) + best(pieceHits, name) })).sort((a, b) => b.score - a.score);
+  const set = proof[0]?.score >= 0.84 ? clear(proof, 'set') : null; // con una sola prueba, y floja, mejor preguntar
   if (!set) warnings.push('No pude leer el set.');
+
+  const subs = group.map((g) => g.sub);
+  const stars = subs.filter((s) => possible(s, 4)).length > subs.filter((s) => possible(s)).length ? 4 : 5;
+  const substats = subs.map((s) => {
+    if (possible(s, stars)) return s;
+    const unit = isPercent(s.name) ? '%' : '', options = rereadings(s).filter((value) => possible({ name: s.name, value }, stars));
+    if (options.length !== 1) { warnings.push(`Revisa ${s.name}: ${s.value}${unit} no es un valor posible.`); return s; }
+    warnings.push(`Leí ${s.name} ${s.value}${unit}, que no es posible, y puse ${options[0]}${unit}: compruébalo.`);
+    return { ...s, value: options[0] };
+  });
   if (group.length < 4) warnings.push(`Leí ${group.length} substats: si tiene más, complétalas a mano.`);
-  return { piece, mainStat, set, substats: group.map((g) => g.sub), warnings };
+  return { piece, mainStat, set, substats, warnings };
 }
 
 // ---------- Datos públicos del UID (Enka.Network) ----------
@@ -256,7 +339,7 @@ function varied(list, max) {
   return out;
 }
 
-export function recommendTeams(ownedIds, withId = null, { sort = 'sources', builds = {} } = {}) {
+export function recommendTeams(ownedIds, withId = null, { sort = 'sources', builds = {}, limit = 20 } = {}) {
   const owned = new Set(ownedIds), full = [], near = [], far = [];
   for (const t of TEAMS) {
     if (withId && !t.members.includes(withId)) continue;
@@ -266,11 +349,12 @@ export function recommendTeams(ownedIds, withId = null, { sort = 'sources', buil
     else if (withId && !missing.includes(withId)) far.push({ ...t, missing }); // solo al buscar un personaje concreto
   }
   const score = (t) => { if (sort === 'new') return t.newest; if (sort === 'dps') return t.dps?.value ?? 0; const g = compareGear(t, builds); return g.better.length - g.worse.length; };
-  const pick = (l, max) => {
+  const pick = (l, max) => { // sin elegir personaje, primero unos cuantos variados y luego el resto
     const list = sort === 'sources' ? l : l.map((t) => [score(t), t]).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
-    return withId ? list.slice(0, max) : varied(list, max);
+    const first = withId ? [] : varied(list, max);
+    return [...first, ...(withId || limit > 20 ? list.filter((t) => !first.includes(t)) : [])].slice(0, limit > 20 ? limit : max);
   };
-  return { total: full.length, full: pick(full, 20), near: pick(near, withId ? 15 : 8), far: pick(far, 20).sort((a, b) => a.missing.length - b.missing.length) };
+  return { total: full.length, totals: { full: full.length, near: near.length, far: far.length }, full: pick(full, 20), near: pick(near, withId ? 15 : 8), far: pick(far, 20).sort((a, b) => a.missing.length - b.missing.length) };
 }
 
 // Orienta sobre si el jugador hará más o menos daño que con el equipamiento habitual: el que indica la página o, si no lo dice, el de la guía del personaje.
@@ -310,8 +394,8 @@ export function withPiece(builds, id, { piece, set, mainStat, substats }) {
 // "Equipado: Xiangling" en la ficha del artefacto -> xiangling
 export function equippedBy(lines) {
   for (const l of lines) {
-    const t = norm(l.text).match(/equip(?:adopor|adoa|ado|adapor|ada|pedby|ped)(.{2,})$/)?.[1];
-    const best = t && CHARACTERS.map((c) => [lev(t, norm(c.name)) / norm(c.name).length, c.id]).sort((a, b) => a[0] - b[0])[0];
+    const t = fold(l.text).match(/equip(?:adopor|adoa|ado|adapor|ada|pedby|ped)(.{2,})$/)?.[1];
+    const best = t && CHARACTERS.map((c) => [lev(t, fold(c.name)) / fold(c.name).length, c.id]).sort((a, b) => a[0] - b[0])[0];
     if (best && best[0] <= 0.2) return best[1];
   }
   return null;

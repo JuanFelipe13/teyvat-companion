@@ -5,7 +5,11 @@ const { writeFile, unlink } = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
+const { importWishes } = require('./wishes.cjs');
+const { fetchBanners } = require('./banners.cjs');
 
+// Hasta la 2.1 la app se llamaba Teyvat Companion: se sigue usando su carpeta para no perder los datos
+app.setPath('userData', path.join(app.getPath('appData'), 'Teyvat Companion'));
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
@@ -118,6 +122,7 @@ async function fetchUid(uid) {
 // ---------- Actualizaciones (publicadas en GitHub) ----------
 autoUpdater.autoDownload = false; // solo se descarga si el usuario lo pide
 autoUpdater.autoInstallOnAppQuit = false;
+autoUpdater.allowPrerelease = false; // las betas se publican como versión normal: todos siguen el mismo camino
 autoUpdater.on('error', () => {}); // el fallo ya se devuelve en cada petición
 autoUpdater.on('download-progress', (p) => win?.isDestroyed() || win.webContents.send('update-progress', Math.round(p.percent)));
 async function checkUpdate() {
@@ -144,7 +149,7 @@ function lockDown(w) {
 }
 function createWindows() {
   const webPreferences = { preload: path.join(__dirname, 'preload.cjs'), backgroundThrottling: false };
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#090d16', title: 'Teyvat Companion', webPreferences });
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 900, minHeight: 600, backgroundColor: '#090d16', title: 'TF Genshin Checker', webPreferences });
   win.loadFile(INDEX);
   overlay = new BrowserWindow({
     width: 360, height: 260, show: false, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, webPreferences
@@ -163,6 +168,8 @@ app.whenReady().then(() => {
   watchGame();
   ipcMain.handle('uid', (_e, uid) => fetchUid(String(uid)));
   ipcMain.handle('read-image', (_e, bytes) => readImage(Buffer.from(bytes)).catch((e) => ({ error: e.message })));
+  ipcMain.handle('wishes-import', (e, since) => importWishes({ since, onProgress: (p) => e.sender.isDestroyed() || e.sender.send('wishes-progress', p) }));
+  ipcMain.handle('banners', () => fetchBanners());
   ipcMain.handle('update-check', checkUpdate);
   ipcMain.handle('update-install', installUpdate);
   ipcMain.handle('capture', async () => {

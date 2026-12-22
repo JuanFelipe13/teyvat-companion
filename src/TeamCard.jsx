@@ -1,6 +1,10 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { charMap, compareGear } from './logic.js';
 import CharacterAvatar from './CharacterAvatar.jsx';
+import BuildDetails from './BuildDetails.jsx';
+import { SaveTeamButton } from './MyTeams.jsx';
+import { pickBuild } from './myteams.js';
+import { estimateRotation } from './rotation.js';
 
 export function ArtifactMark({ known = false }) {
   return (
@@ -15,7 +19,8 @@ const COLOR = { more: 'text-emerald-300', less: 'text-rose-300', mixed: 'text-am
 // "C2 • Luz del Segador R1" de un personaje leído del UID o añadido a mano
 export const gearText = (b) => (b?.cons == null && !b?.weapon ? null : `C${b.cons ?? '?'} • ${b.weapon ? `${b.weapon.name}${b.weapon.refine ? ` R${b.weapon.refine}` : ''}` : 'arma sin indicar'}`);
 
-export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
+export default function TeamCard({ team, builds, guides, teams, setTeams, open, onToggle, onAddGear }) {
+  const picks = open ? team.members.map((id) => pickBuild(id, team.members, guides, builds)) : [], rotation = open && (team.rotation ?? estimateRotation(team.members));
   const gear = compareGear(team, builds), n = team.sources.length;
   const needs = Object.entries(team.dps?.cons ?? {}).map(([id, c]) => `${charMap[id].name} C${c}`).join(' y ');
   return (
@@ -42,6 +47,7 @@ export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
       </button>
       {open && (
         <div className="p-4 border-t border-slate-800 space-y-4 bg-slate-950/40">
+          <SaveTeamButton teams={teams} setTeams={setTeams} members={team.members} />
           {gear.verdict && (
             <div className="text-xs space-y-1">
               <p className={`font-bold uppercase ${COLOR[gear.verdict]}`}>{VERDICT[gear.verdict]} que con el equipamiento habitual</p>
@@ -51,15 +57,15 @@ export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
             </div>
           )}
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase text-emerald-400">{team.gear ? 'Equipamiento recomendado' : 'Equipamiento según la guía de cada personaje'}</p>
+            <p className="text-xs font-bold uppercase text-emerald-400">{team.gear ? 'Equipamiento recomendado' : 'Equipamiento de cada uno para este equipo'}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
               {team.members.map((id, i) => {
-                const g = team.gear?.[i], guide = charMap[id].guide, c = g?.c ?? team.cons?.[id], mine = gearText(builds?.[id]), pieces = builds?.[id]?.artifacts.length;
+                const g = team.gear?.[i], pick = picks[i], c = g?.c ?? team.cons?.[id], mine = gearText(builds?.[id]), pieces = builds?.[id]?.artifacts.length;
                 return (
                   <div key={id} className="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs space-y-1">
                     <p className="font-bold text-white">{charMap[id].name} {c != null && <span className="text-slate-400 font-normal">C{c}</span>}{id === 'traveler' && team.el && <span className="text-slate-400 font-normal capitalize"> {team.el}</span>}</p>
-                    <p className="text-amber-300">{g?.w ? `${g.w}${g.r ? ` R${g.r}` : ''}` : guide.weapons[0]}</p>
-                    <p className="text-slate-300">{g?.s || (guide.mix ? `2 ${guide.sets[0]} + 2 ${guide.sets[1]}` : `4 ${guide.sets[0]}`)}</p>
+                    <p className="text-amber-300">{g?.w ? `${g.w}${g.r ? ` R${g.r}` : ''}` : pick.build.weapons[0].name}</p>
+                    <p className="text-slate-300">{g?.s || pick.set.name}</p>
                     {!team.missing?.includes(id) && (
                       <div className="pt-1 border-t border-slate-800">
                         <p className="text-sky-300">Tú llevas: {[mine, pieces && `${pieces} de 5 artefactos`].filter(Boolean).join(' • ') || '? (sin leer)'}</p>
@@ -71,10 +77,24 @@ export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
               })}
             </div>
           </div>
-          {team.rotation && (
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase text-emerald-400">Build de cada uno, con detalle</p>
+            {team.members.map((id, i) => (
+              <details key={id} className="bg-slate-900 border border-slate-800 rounded-lg p-3">
+                <summary className="cursor-pointer text-xs font-bold text-white">{charMap[id].name}: <span className="font-normal text-slate-300">{picks[i].build.name}</span></summary>
+                <div className="pt-3 space-y-3">
+                  <p className="text-xs text-sky-300">{picks[i].why}</p>
+                  {!team.gear && picks[i].swap && <p className="text-xs text-amber-300">{picks[i].swap}</p>}
+                  <BuildDetails charId={id} build={picks[i].build} level={guides[id]?.level} />
+                </div>
+              </details>
+            ))}
+          </div>
+          {rotation && (
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase text-sky-400">Rotación paso a paso</p>
-              {team.rotation.map((step, i) => (
+              <p className="text-xs font-bold uppercase text-sky-400">{team.rotation ? 'Rotación paso a paso' : 'Rotación orientativa'}</p>
+              {!team.rotation && <p className="text-xs text-amber-300">Ninguna página publica la rotación de este equipo. Este orden lo calcula la app según el papel de cada uno: úsalo como punto de partida.</p>}
+              {rotation.map((step, i) => (
                 <div key={i} className="flex items-center gap-2.5 bg-slate-900 border border-slate-800 rounded-lg p-2.5">
                   <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-amber-300 flex items-center justify-center shrink-0">{i + 1}</span>
                   <CharacterAvatar character={charMap[step.member]} size="xs" rounded="rounded-lg" />
@@ -84,7 +104,7 @@ export default function TeamCard({ team, builds, open, onToggle, onAddGear }) {
                   </div>
                 </div>
               ))}
-              <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{!team.explained && ' tE = pulsación corta, hE = mantener, D = esquivar; lo que va entre paréntesis es opcional.'}</p>
+              <p className="text-[11px] text-slate-500">E = Habilidad Elemental, Q = Definitiva, N = ataque básico, C = ataque cargado. N3C = 3 básicos y un cargado.{team.rotation && !team.explained && ' tE = pulsación corta, hE = mantener, D = esquivar; lo que va entre paréntesis es opcional.'}</p>
             </div>
           )}
           {team.dps && <p className="text-xs text-slate-400">El DPS es un cálculo de {team.dps.site}, no el tuyo{team.dps.beta ? '. Usa datos de la beta y puede haber cambiado' : ''}. <a href={team.dps.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">Ver el cálculo</a></p>}

@@ -432,7 +432,7 @@
    ]
   },
   "vesna": {
-   "role": "DPS principal Anemo (Torbellino estelar)",
+   "role": "DPS principal Anemo (Torbellino Estelar)",
    "scaling": "ATQ / CRIT",
    "sets": [
     "Testimonio Escarlata",
@@ -836,7 +836,7 @@
    ]
   },
   "nefer": {
-   "role": "DPS Dendro (Floración Lunar)",
+   "role": "DPS Dendro (Florecimiento Lunar)",
    "scaling": "Maestría / CRIT",
    "sets": [
     "Noche de la Revelación del Cielo",
@@ -881,7 +881,7 @@
    ]
   },
   "mitya": {
-   "role": "DPS Electro en campo (Conducción Estelar)",
+   "role": "DPS Electro en campo (Superconductor Estelar)",
    "scaling": "Maestría / CRIT",
    "sets": [
     "Sueños Áureos",
@@ -1332,7 +1332,7 @@
    ]
   },
   "valeriy": {
-   "role": "Apoyo / Escudo Electro (Conducción Estelar)",
+   "role": "Apoyo / Escudo Electro (Superconductor Estelar)",
    "scaling": "ATQ",
    "sets": [
     "Día de los Vientos Alzantes",
@@ -1459,7 +1459,7 @@
    ]
   },
   "thoma": {
-   "role": "Escudo Pyro / Apoyo (Florecimiento explosivo)",
+   "role": "Escudo Pyro / Apoyo (Crepitar)",
    "scaling": "Recarga / Maestría o Vida",
    "sets": [
     "Flor Olvidada del Paraíso",
@@ -2305,7 +2305,7 @@
    ]
   },
   "lisa": {
-   "role": "DPS Electro (Agravado) / Apoyo que reduce DEF",
+   "role": "DPS Electro (Intensificación) / Apoyo que reduce DEF",
    "scaling": "ATQ / CRIT / Recarga",
    "sets": [
     "Furia del Trueno",
@@ -2780,7 +2780,7 @@
    ]
   },
   "traveler": {
-   "role": "Viajero Cryo: DPS secundario (Remolino Estelar)",
+   "role": "Viajero Cryo: DPS secundario (Torbellino Estelar)",
    "scaling": "ATQ / CRIT",
    "sets": [
     "Desilusión Congelada en las Sombras",
@@ -3098,7 +3098,7 @@
    ]
   },
   "mualani": {
-   "role": "DPS principal Hydro (Vaporizado)",
+   "role": "DPS principal Hydro (Vaporización)",
    "scaling": "Vida / CRIT",
    "sets": [
     "Códice de Obsidiana",
@@ -4440,7 +4440,7 @@
    ]
   },
   "kaveh": {
-   "role": "Conductor de Floración (en campo)",
+   "role": "Conductor de Florecimiento (en campo)",
    "scaling": "Maestría / Recarga",
    "sets": [
     "Flor Olvidada del Paraíso",
@@ -4573,7 +4573,7 @@
    ]
   },
   "lauma": {
-   "role": "Apoyo de Floración lunar",
+   "role": "Apoyo de Florecimiento Lunar",
    "scaling": "Maestría / Recarga",
    "sets": [
     "Recuerdos del Bosque",
@@ -4831,7 +4831,7 @@
    ]
   },
   "nilou": {
-   "role": "DPS / Potenciadora de Floración",
+   "role": "DPS / Potenciadora de Florecimiento",
    "scaling": "Vida",
    "sets": [
     "Tenacidad de la Geoarmada",
@@ -6633,7 +6633,7 @@
    {
     "member": "clorinde",
     "action": "E + N",
-    "note": "Daño principal con intensificación"
+    "note": "Daño principal con Aceleración"
    },
    {
     "member": "kirara",
@@ -7292,7 +7292,7 @@
    {
     "member": "ineffa",
     "action": "E Q",
-    "note": "Escudo y Electro para Electrocarga Lunar"
+    "note": "Escudo y Electro para Electrocargado Lunar"
    },
    {
     "member": "durin",
@@ -7314,7 +7314,7 @@
    {
     "member": "lauma",
     "action": "E Q",
-    "note": "Potencia las reacciones de Floración Lunar"
+    "note": "Potencia las reacciones de Florecimiento Lunar"
    },
    {
     "member": "ineffa",
@@ -7851,7 +7851,7 @@
    {
     "member": "nahida",
     "action": "E + Q",
-    "note": "Marca enemigos con Dendro para activar Intensificación"
+    "note": "Marca enemigos con Dendro para activar Aceleración"
    },
    {
     "member": "lisa",
@@ -8488,7 +8488,7 @@
    {
     "member": "nahida",
     "action": "E, Q",
-    "note": "Aplica Dendro para activar Intensificación"
+    "note": "Aplica Dendro para activar Aceleración"
    },
    {
     "member": "fischl",
@@ -8791,7 +8791,7 @@
    {
     "member": "mualani",
     "action": "Q",
-    "note": "Definitiva, amplificada con Vaporizado"
+    "note": "Definitiva, amplificada con Vaporización"
    },
    {
     "member": "mualani",
@@ -9084,7 +9084,7 @@
    {
     "member": "clorinde",
     "action": "E, N",
-    "note": "Turno principal de daño con intensificación"
+    "note": "Turno principal de daño con Aceleración"
    }
   ],
   "collei,kuki,nahida,xingqiu": [
@@ -10173,7 +10173,7 @@
    {
     "member": "hutao",
     "action": "E → 9 × NCD",
-    "note": "Cargados con Vaporizado mientras dura su estado"
+    "note": "Cargados con Vaporización mientras dura su estado"
    }
   ],
   "chevreuse,clorinde,mavuika,yaemiko": [
@@ -10261,7 +10261,7 @@
    {
     "member": "nilou",
     "action": "E → N → N",
-    "note": "Activa la Floración abundante"
+    "note": "Activa el Florecimiento abundante"
    },
    {
     "member": "furina",
@@ -10605,7 +10605,7 @@
    {
     "member": "nahida",
     "action": "E",
-    "note": "Marca Dendro para Intensificación"
+    "note": "Marca Dendro para Aceleración"
    },
    {
     "member": "shikanoinheizou",
@@ -10819,7 +10819,7 @@
    {
     "member": "lauma",
     "action": "E, Q",
-    "note": "Potencia Floración Lunar"
+    "note": "Potencia Florecimiento Lunar"
    },
    {
     "member": "columbina",
@@ -10900,7 +10900,7 @@
    {
     "member": "lauma",
     "action": "E, Q",
-    "note": "Potencia la Floración Lunar"
+    "note": "Potencia el Florecimiento Lunar"
    },
    {
     "member": "nefer",
@@ -10932,7 +10932,7 @@
    {
     "member": "lauma",
     "action": "E, Q",
-    "note": "Potencia la Floración Lunar"
+    "note": "Potencia el Florecimiento Lunar"
    },
    {
     "member": "nefer",
@@ -10986,7 +10986,7 @@
    {
     "member": "odette",
     "action": "E + Q",
-    "note": "Aporta Cryo para la Conducción Estelar"
+    "note": "Aporta Cryo para el Superconductor Estelar"
    },
    {
     "member": "mitya",
@@ -11013,7 +11013,7 @@
    {
     "member": "odette",
     "action": "E + Q",
-    "note": "Aporta Cryo para la Conducción Estelar"
+    "note": "Aporta Cryo para el Superconductor Estelar"
    },
    {
     "member": "sucrose",

@@ -3,6 +3,9 @@
 !macro customPageAfterChangeDir
   Page custom ownFolder
   Function ownFolder
+    ${If} ${FileExists} "$INSTDIR\Teyvat Companion.exe" ; el nombre de antes: se actualiza en su misma carpeta
+      Abort
+    ${EndIf}
     ${StrContains} $0 "${APP_FILENAME}" $INSTDIR
     ${If} $0 == ""
       StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"

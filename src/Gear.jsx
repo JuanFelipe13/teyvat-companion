@@ -1,8 +1,15 @@
 import { Camera, Trash2, Upload, UserRound } from 'lucide-react';
-import { charMap, editBuild, evaluate, PIECES, setCounts, WEAPONS } from './logic.js';
+import { charMap, editBuild, evaluate, PIECES, setCounts } from './logic.js';
 import { TIER_CLASS } from './tiers.js';
 import CharacterAvatar from './CharacterAvatar.jsx';
+import WeaponPicker from './WeaponPicker.jsx';
 import { ArtifactMark } from './TeamCard.jsx';
+
+// Por encima de 90 solo existen el 95 y el 100: se salta al siguiente según se suba o se baje
+const toLevel = (text, before) => {
+  const n = Math.min(100, Math.max(0, Math.trunc(+text) || 0));
+  return n > 90 ? (n > before ? Math.ceil(n / 5) : Math.floor(n / 5)) * 5 : n;
+};
 
 // Artefactos, constelaciones y arma de los personajes que no están en la vitrina pública
 export default function Gear({ ownedIds, builds, setBuilds, charId, setCharId, hotkey, onFiles, scanning, warnings, onEdit }) {
@@ -86,10 +93,15 @@ export default function Gear({ ownedIds, builds, setBuilds, charId, setCharId, h
               </select>
             </label>
             <label className="text-xs text-slate-400 space-y-1">
-              <span className="block">Arma</span>
-              <select value={build?.weapon?.name ?? ''} onChange={(e) => { const name = e.target.value; setBuilds((b) => editBuild(b, charId, { weapon: name ? { name, level: 0, refine: null } : null })); }} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                <option value="">Sin indicar</option>
-                {WEAPONS.filter((w) => w.type === char.weapon && w.rarity > 2).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name)).map((w) => <option key={w.id} value={w.name}>{w.rarity}★ {w.name}</option>)}
+              <span className="block">Nivel del personaje (opcional)</span>
+              <input type="number" min="1" max="100" placeholder="Sin indicar" title="De 1 a 90, y después 95 o 100" value={build?.level || ''} onChange={(e) => { const level = toLevel(e.target.value, build?.level ?? 0); setBuilds((b) => editBuild(b, charId, { level })); }} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            </label>
+            <WeaponPicker key={charId} char={char} value={build?.weapon?.name ?? null} onChange={(name) => { if (name !== (build?.weapon?.name ?? null)) setBuilds((b) => editBuild(b, charId, { weapon: name ? { name, level: 0, refine: null } : null })); }} />
+            <label className="text-xs text-slate-400 space-y-1">
+              <span className="block">Refinamiento del arma</span>
+              <select disabled={!build?.weapon} value={build?.weapon?.refine ?? ''} onChange={(e) => { const refine = +e.target.value || null; setBuilds((b) => editBuild(b, charId, { weapon: { ...b[charId].weapon, refine } })); }} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white disabled:opacity-50">
+                <option value="">{build?.weapon ? 'Sin indicar' : 'Elige antes un arma'}</option>
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>R{n}</option>)}
               </select>
             </label>
           </div>

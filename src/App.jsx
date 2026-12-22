@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, Users, Sparkles, Scan, BookOpen, Settings, Search, CheckCircle2, Circle, AlertTriangle, ArrowRight,
-  Sword, Zap, Flame, Droplets, Wind, Leaf, Snowflake, Mountain, RotateCcw, Award,
+  Zap, Flame, Droplets, Wind, Leaf, Snowflake, Mountain, RotateCcw, Star, Ticket, Swords,
   Gem, Info, Check, Upload, Camera, Keyboard, RefreshCw, Bell, Image as ImageIcon, ShieldCheck
 } from 'lucide-react';
 import {
   CHARACTERS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
-  evaluate, rankOwners, parseArtifact, mapEnka, findAlerts, autoChecklist, setCounts, withPiece, equippedBy
+  evaluate, rankOwners, parseArtifact, mapEnka, autoChecklist, setCounts, withPiece, equippedBy
 } from './logic.js';
 import { TIER_CLASS } from './tiers.js';
 import CharacterAvatar from './CharacterAvatar.jsx';
@@ -14,6 +14,14 @@ import Gear from './Gear.jsx';
 import TeamCard, { ArtifactMark, gearText } from './TeamCard.jsx';
 import { useUpdate, UpdateBanner, UpdateSettings } from './Update.jsx';
 import { loadImage, readGallery } from './gallery.js';
+import guides from './builds.json' with { type: 'json' };
+import BuildDetails from './BuildDetails.jsx';
+import MyTeams from './MyTeams.jsx';
+import Alerts from './Alerts.jsx';
+import { allAlerts } from './alerts.js';
+import Wishes from './Wishes.jsx';
+import { mergeWishes, newestIds, wishStats } from './wishes.js';
+import Banners from './Banners.jsx';
 
 // --- CONFIGURACIÓN DE ELEMENTOS ---
 const ELEMENTS = {
@@ -140,6 +148,11 @@ export default function App() {
   const [teamCharId, setTeamCharId] = useState('');
   const [teamView, setTeamView] = useState('all');
   const [teamSort, setTeamSort] = useStored('teamOrder', 'sources');
+  const [teamLimit, setTeamLimit] = useState(20);
+  const [myTeams, setMyTeams] = useStored('myTeams', []); // [{ id, name, members }]
+  const [wishes, setWishes] = useStored('wishes', {}); // { [uid]: { items, offset } }
+  const [importing, setImporting] = useState(false);
+  const [wishProgress, setWishProgress] = useState(null);
   const [guideSearch, setGuideSearch] = useState('');
   const [selectedGuideCharId, setSelectedGuideCharId] = useState('raiden');
   const [checklists, setChecklists] = useStored('checklists', {});
@@ -248,6 +261,17 @@ export default function App() {
     }
   };
 
+  const importWishes = async () => {
+    setImporting(true);
+    setWishProgress(null);
+    try {
+      const res = await window.teyvat.importWishes(newestIds(wishes));
+      if (res.error) return res;
+      setWishes((w) => mergeWishes(w, res));
+      return { uid: res.uid, added: res.items.length };
+    } finally { setImporting(false); }
+  };
+
   const handleCaptureButton = async () => {
     setIsScanning(true);
     handleScan(await window.teyvat.capture());
@@ -258,6 +282,7 @@ export default function App() {
   latest.current = { handleScan, scanBlob, handleSyncUid, account, builds, ownedIds, activeTab, gearId };
   useEffect(() => {
     const offCapture = window.teyvat.onCapture((res) => latest.current.handleScan(res, true));
+    const offWishes = window.teyvat.onWishesProgress(setWishProgress);
     const offGame = window.teyvat.onGame(({ active, ok }) => {
       setGameActive(active);
       if (!ok) showToast('Otro programa está usando tu tecla de captura. Elige otra en Ajustes.', 'error');
@@ -268,7 +293,7 @@ export default function App() {
     };
     window.addEventListener('paste', paste);
     if (autoSync && account?.uid) latest.current.handleSyncUid();
-    return () => { offCapture(); offGame(); window.removeEventListener('paste', paste); };
+    return () => { offCapture(); offWishes(); offGame(); window.removeEventListener('paste', paste); };
   }, []);
 
   useEffect(() => { window.teyvat.setHotkey(captureHotkey, hotkeyEnabled); }, [captureHotkey, hotkeyEnabled]);
@@ -291,7 +316,7 @@ export default function App() {
   }, [isListeningHotkey, hotkeyEnabled]);
 
   const bestTeams = useMemo(() => recommendTeams(ownedIds), [ownedIds]);
-  const analyzedTeams = useMemo(() => recommendTeams(ownedIds, teamCharId || null, { sort: teamSort, builds }), [ownedIds, teamCharId, teamSort, allBuilds, account]);
+  const analyzedTeams = useMemo(() => recommendTeams(ownedIds, teamCharId || null, { sort: teamSort, builds, limit: teamLimit }), [ownedIds, teamCharId, teamSort, teamLimit, allBuilds, account]);
   const bestTeam = bestTeams.full[0];
   const teamGroups = [
     ['full', 'Ya puedes armarlos', analyzedTeams.full, 'text-emerald-400'],
@@ -306,15 +331,33 @@ export default function App() {
     // El orden solo se recalcula al filtrar o leer la galería, para que las tarjetas no salten al marcarlas
   }, [searchQuery, elementFilter, activeTab, galleryReads]);
 
-  const alerts = useMemo(() => findAlerts(builds), [allBuilds, account]);
+  const alerts = useMemo(() => allAlerts({ builds, ownedIds, guides, teams: myTeams }), [allBuilds, account, ownedIds, myTeams]);
+  const alertCount = alerts.filter((a) => a.kind !== 'sin-datos').length;
+  const reviewAlert = (alert) => {
+    const id = alert.charId ?? alert.charIds?.[0];
+    if (id) { setEvalCharId(id); setGearCharId(id); setSelectedGuideCharId(id); }
+    setWarnings([]);
+    setPreviewImage(null);
+    if (alert.artifact) setEvalArtifact(fourSubs(alert.artifact));
+    setActiveTab(alert.action);
+  };
+  const openGear = (id) => { setGearCharId(id); setWarnings([]); setActiveTab('gear'); };
+  // Tiradas acumuladas, solo si el historial importado permite saberlas
+  const pity = useMemo(() => {
+    const mine = wishes[account?.uid] ?? (account ? null : Object.values(wishes)[0]);
+    if (!mine) return null;
+    const of = (id) => { const b = wishStats(mine).banners.find((x) => x.id === id); return b.known5 ? { pity: b.pity5, guaranteed: b.guaranteed } : null; };
+    return { character: of('301'), weapon: of('302') };
+  }, [wishes, account]);
   const evalChar = charMap[evalCharId];
   const evaluation = useMemo(() => evaluate(evalArtifact, evalChar), [evalArtifact, evalChar]);
   const owners = useMemo(() => rankOwners(evalArtifact, ownedIds).slice(0, 4), [evalArtifact, ownedIds]);
 
   const selectedGuideChar = charMap[selectedGuideCharId];
   const guide = selectedGuideChar.guide;
+  const detail = guides[selectedGuideCharId];
   const guideBuild = builds[selectedGuideCharId];
-  const currentChecklist = { ...autoChecklist(selectedGuideCharId, guideBuild), ...checklists[selectedGuideCharId] };
+  const currentChecklist = { ...autoChecklist(selectedGuideCharId, guideBuild), ...(guideBuild && { level: guideBuild.level >= detail.level.goal }), ...checklists[selectedGuideCharId] };
   const toggleChecklist = (key) =>
     setChecklists((prev) => ({ ...prev, [selectedGuideCharId]: { ...prev[selectedGuideCharId], [key]: !currentChecklist[key] } }));
   const toggleCharacter = (id) => setOwnedIds(ownedIds.includes(id) ? ownedIds.filter((x) => x !== id) : [...ownedIds, id]);
@@ -324,9 +367,13 @@ export default function App() {
     { id: 'overview', label: 'Inicio / Resumen', icon: LayoutDashboard },
     { id: 'roster', label: 'Mi Roster', icon: Users, badge: ownedIds.length },
     { id: 'teams', label: 'Equipos Recomendados', icon: Sparkles, badge: bestTeams.total.toLocaleString('es') },
+    { id: 'myteams', label: 'Mis Teams', icon: Swords, badge: myTeams.length || undefined },
     { id: 'gear', label: 'Mis Artefactos', icon: Gem, badge: `${ownedIds.filter((id) => builds[id]?.artifacts.length === 5).length}/${ownedIds.length}` },
+    { id: 'alerts', label: 'Alertas', icon: Bell, badge: alertCount || undefined },
     { id: 'evaluator', label: 'Evaluador & Escáner', icon: Scan },
     { id: 'guides', label: 'Guía de Builds', icon: BookOpen },
+    { id: 'banners', label: 'Banners', icon: Star },
+    { id: 'wishes', label: 'Mis Deseos', icon: Ticket },
     { id: 'settings', label: 'Ajustes', icon: Settings }
   ];
 
@@ -355,18 +402,18 @@ export default function App() {
         {/* Logo */}
         <div className="p-5 flex items-center gap-3 border-b border-slate-800/80">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <Sparkles className="w-5 h-5 text-slate-950" />
+            <span className="font-black text-slate-950" aria-hidden="true">TF</span>
           </div>
           <div>
             <h1 className="font-bold text-base tracking-tight text-white leading-none">
-              Teyvat Companion
+              TF Genshin Checker
             </h1>
-            <p className="text-[11px] text-sky-400 mt-1">Compañero para Genshin</p>
+            <p className="text-[11px] text-sky-400 mt-1">Versión beta</p>
           </div>
         </div>
 
         {/* Navegación */}
-        <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1">
+        <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto flex-1 min-h-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -511,8 +558,8 @@ export default function App() {
 
                 <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-slate-400">Alertas de Artefactos</p>
-                    <p className="text-3xl font-black text-rose-400 mt-1">{alerts.length}</p>
+                    <p className="text-xs text-slate-400">Alertas</p>
+                    <p className="text-3xl font-black text-rose-400 mt-1">{alertCount}</p>
                     <p className="text-[11px] text-slate-400 mt-1">{Object.keys(builds).length ? 'mejoras detectadas' : 'añade tus artefactos para verlas'}</p>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
@@ -549,18 +596,18 @@ export default function App() {
                   </div>
 
                   <div className="space-y-3">
-                    {!alerts.length && (
+                    {!alertCount && (
                       <p className="text-sm text-slate-400">
                         {Object.keys(builds).length
-                          ? 'No hay artefactos por cambiar entre los que has añadido.'
+                          ? 'No hay nada urgente por mejorar en lo que has añadido.'
                           : 'Escribe tu UID arriba y pulsa Sincronizar, o añade tus artefactos con capturas en Mis Artefactos.'}
                       </p>
                     )}
-                    {alerts.slice(0, 6).map((alert) => (
+                    {alerts.filter((a) => a.charId).slice(0, 5).map((alert) => (
                       <div
                         key={alert.id}
                         className={`rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          alert.critical
+                          alert.severity === 'grave'
                             ? 'bg-rose-500/10 border-rose-500/30'
                             : 'bg-amber-500/10 border-amber-500/30'
                         }`}
@@ -568,17 +615,12 @@ export default function App() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-white">{charMap[alert.charId].name}</span>
-                            <span className="text-xs text-rose-300 font-medium">{alert.issue}</span>
+                            <span className="text-xs text-rose-300 font-medium">{alert.title}</span>
                           </div>
-                          <p className="text-xs text-slate-300 mt-1">{alert.advice}</p>
+                          <p className="text-xs text-slate-300 mt-1">{alert.detail}</p>
                         </div>
                         <button
-                          onClick={() => {
-                            setEvalCharId(alert.charId);
-                            if (alert.artifact) { setEvalArtifact(fourSubs(alert.artifact)); setWarnings([]); setPreviewImage(null); }
-                            setSelectedGuideCharId(alert.charId);
-                            setActiveTab(alert.artifact ? 'evaluator' : 'guides');
-                          }}
+                          onClick={() => reviewAlert(alert)}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 px-3 py-2 rounded-lg whitespace-nowrap self-start sm:self-auto"
                         >
                           Revisar
@@ -586,6 +628,7 @@ export default function App() {
                         </button>
                       </div>
                     ))}
+                    {alertCount > 0 && <button onClick={() => setActiveTab('alerts')} className="text-xs font-bold text-sky-400 hover:underline">Ver todas las alertas ({alertCount})</button>}
                   </div>
                 </div>
 
@@ -748,7 +791,7 @@ export default function App() {
                 </label>
                 <label className="text-xs text-slate-400 space-y-1">
                   <span className="block">Equipos que usen a</span>
-                  <select value={teamCharId} onChange={(e) => { setTeamCharId(e.target.value); setTeamView('all'); }} className="w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
+                  <select value={teamCharId} onChange={(e) => { setTeamCharId(e.target.value); setTeamView('all'); setTeamLimit(20); }} className="w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
                     <option value="">Cualquiera (variados)</option>
                     {ownedIds.map((id) => charMap[id]).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
@@ -757,23 +800,29 @@ export default function App() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {[['all', 'Resumen'], ...teamGroups].map(([view, title, list]) => (
-                  <button key={view} onClick={() => setTeamView(view)} aria-pressed={teamView === view} className={`px-3 py-2 rounded-xl border text-xs font-bold ${teamView === view ? 'bg-amber-400 border-amber-400 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
-                    {title}{list && ` (${list.length})`}
+                  <button key={view} onClick={() => { setTeamView(view); setTeamLimit(20); }} aria-pressed={teamView === view} className={`px-3 py-2 rounded-xl border text-xs font-bold ${teamView === view ? 'bg-amber-400 border-amber-400 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'}`}>
+                    {title}{list && ` (${analyzedTeams.totals[view].toLocaleString('es')})`}
                   </button>
                 ))}
               </div>
               {teamGroups.filter(([view]) => teamView === 'all' || teamView === view).map(([view, title, list, color]) => (
                 <div key={title} className="space-y-3">
-                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({list === analyzedTeams.full ? `${list.length} de ${analyzedTeams.total.toLocaleString('es')}` : list.length})</h3>
+                  <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({analyzedTeams.totals[view].toLocaleString('es')})</h3>
                   {!list.length && <p className="text-sm text-slate-400">No hay equipos en este grupo. Marca más personajes en Mi Roster.</p>}
                   {list.slice(0, teamView === 'all' ? 5 : undefined).map((team) => (
-                    <TeamCard key={team.id} team={team} builds={builds} onAddGear={(id) => { setGearCharId(id); setWarnings([]); setActiveTab('gear'); }} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
+                    <TeamCard key={team.id} team={team} builds={builds} guides={guides} teams={myTeams} setTeams={setMyTeams} onAddGear={openGear} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
                   ))}
-                  {teamView === 'all' && list.length > 5 && <button onClick={() => setTeamView(view)} className="text-xs font-bold text-sky-400 hover:underline">Ver los {list.length} equipos</button>}
+                  {teamView === 'all' && list.length > 5 && <button onClick={() => setTeamView(view)} className="text-xs font-bold text-sky-400 hover:underline">Ver más ({(analyzedTeams.totals[view] - 5).toLocaleString('es')})</button>}
+                  {teamView !== 'all' && list.length < analyzedTeams.totals[view] && <button onClick={() => setTeamLimit(Math.max(teamLimit, list.length) + 20)} className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400 hover:bg-slate-800">Ver 20 más (quedan {(analyzedTeams.totals[view] - list.length).toLocaleString('es')})</button>}
                 </div>
               ))}
             </div>
           )}
+
+          {activeTab === 'myteams' && <MyTeams ownedIds={ownedIds} builds={builds} guides={guides} teams={myTeams} setTeams={setMyTeams} onAddGear={openGear} />}
+          {activeTab === 'alerts' && <Alerts alerts={alerts} onReview={reviewAlert} />}
+          {activeTab === 'wishes' && <Wishes uid={account?.uid} wishes={wishes} setWishes={setWishes} onImport={importWishes} importing={importing} progress={wishProgress} />}
+          {activeTab === 'banners' && <Banners ownedIds={ownedIds} builds={builds} wishes={pity} load={window.teyvat.fetchBanners} onOpenCharacter={(id) => { setSelectedGuideCharId(id); setActiveTab('guides'); }} />}
 
           {/* === MIS ARTEFACTOS === */}
           {activeTab === 'gear' && (
@@ -1107,37 +1156,25 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 className="text-xs font-bold uppercase text-amber-300 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5" /> Sets recomendados
-                    </h4>
-                    <p className="text-sm font-semibold text-white">{guide.mix ? `2 piezas ${guide.sets[0]} + 2 piezas ${guide.sets[1]}` : `4 piezas ${guide.sets[0]}`}</p>
-                    {!guide.mix && guide.sets.length > 1 && <p className="text-xs text-slate-400">Alternativa: {guide.sets.slice(1).join(' o ')}</p>}
-                  </div>
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 className="text-xs font-bold uppercase text-amber-300 flex items-center gap-1.5">
-                      <Sword className="w-3.5 h-3.5" /> Armas (de mejor a más accesible)
-                    </h4>
-                    <ul className="space-y-1 text-xs text-slate-200">
-                      {guide.weapons.map((w) => <li key={w}>• {w}</li>)}
-                    </ul>
-                  </div>
+                <div className="bg-sky-500/10 border border-sky-500/30 rounded-xl p-4 text-xs text-slate-300 space-y-1">
+                  <p className="text-sm font-bold text-white">¿Hasta qué nivel? Al {detail.level.goal}</p>
+                  <p>{detail.level.why}</p>
+                  {detail.level.estimated && <p className="text-slate-400">Es una estimación nuestra: las guías no hablan del nivel de este personaje.</p>}
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
-                    <p className="text-[11px] text-slate-500">Reloj</p>
-                    <p className="text-sm font-bold text-white mt-0.5">{guide.main.Reloj.join(' / ')}</p>
-                  </div>
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
-                    <p className="text-[11px] text-slate-500">Cáliz</p>
-                    <p className="text-sm font-bold text-white mt-0.5">{guide.main.Cáliz.join(' / ')}</p>
-                  </div>
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
-                    <p className="text-[11px] text-slate-500">Corona</p>
-                    <p className="text-sm font-bold text-white mt-0.5">{guide.main.Corona.join(' / ')}</p>
-                  </div>
+                <div className="space-y-2" key={selectedGuideCharId}>
+                  <h4 className="text-xs font-bold uppercase text-amber-300">{detail.builds.length > 1 ? `${detail.builds.length} builds según el equipo` : 'Build recomendada'}</h4>
+                  {detail.builds.map((b, i) => (
+                    <details key={b.name} open={!i} className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+                      <summary className="cursor-pointer text-sm font-bold text-white">{b.name} <span className="text-xs font-normal text-slate-400">• {b.sets[0].name}</span></summary>
+                      <div className="pt-3"><BuildDetails charId={selectedGuideCharId} build={b} /></div>
+                    </details>
+                  ))}
+                </div>
+
+                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Consejos</h4>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-slate-300">{detail.tips.map((t) => <li key={t}>{t}</li>)}</ul>
                 </div>
 
                 {ownedIds.includes(selectedGuideCharId) && (
@@ -1178,7 +1215,7 @@ export default function App() {
                     <h4 className="text-xs font-bold uppercase text-slate-400">Checklist de Progresión</h4>
                     <div className="grid grid-cols-2 gap-2">
                       {[
-                        { key: 'level', label: 'Nivel 90' },
+                        { key: 'level', label: `Nivel ${detail.level.goal}` },
                         { key: 'weapon', label: 'Arma 90' },
                         { key: 'talents', label: '2 talentos a 9+' },
                         { key: 'set', label: 'Set completo' }
@@ -1201,7 +1238,7 @@ export default function App() {
                   </div>
                 </div>
                 <p className="text-xs text-slate-400">
-                  Fuentes: {guide.sources.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline mr-2">{new URL(u).hostname.replace('www.', '')}</a>)}
+                  Fuentes: {[...new Set([...detail.sources, ...guide.sources])].map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline mr-2">{new URL(u).hostname.replace('www.', '')}</a>)}
                 </p>
               </div>
             </div>
@@ -1262,7 +1299,7 @@ export default function App() {
                 <div>
                   <h4 className="text-sm font-bold text-emerald-300">No toca el juego</h4>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Teyvat Companion no modifica ni entra a los archivos de Genshin Impact. Solo lee la imagen que tú capturas y los datos públicos de tu perfil. Las capturas se procesan en tu PC y no se envían a ningún sitio; tu UID se consulta en Enka.Network.
+                    TF Genshin Checker no modifica nada de Genshin Impact. Lee la imagen que tú capturas, los datos públicos de tu perfil y los avisos oficiales del juego. Solo si pulsas Importar en Mis Deseos abre, sin cambiarlo, el archivo donde el juego guarda el enlace de tu historial, y se lo pide a HoYoverse; la clave de ese enlace no se guarda ni se envía a nadie más. Las capturas se procesan en tu PC; tu UID se consulta en Enka.Network.
                   </p>
                 </div>
               </div>
