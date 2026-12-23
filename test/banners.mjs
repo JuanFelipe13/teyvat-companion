@@ -47,6 +47,12 @@ for (const [name, ownedIds] of Object.entries(rosters)) {
   assert(Math.max(...Object.values(n)) < 0.9 * Object.values(n).reduce((x, y) => x + y), `${name}: siempre lo mismo`);
 }
 console.log(tally);
+// Un personaje recién salido no se penaliza por tener pocos equipos publicados, pero tampoco se recomienda sin equipo
+const cryo = 'odette alyosha layla sucrose ganyu raiden xiangling bennett zhongli'.split(' '), ana = one('anastasya', { ownedIds: cryo });
+assert.notEqual(ana.verdict, 'ahorrar');
+assert(ana.reasons.some((r) => /SS/.test(r)));
+assert.equal(one('anastasya', { ownedIds: ['amber', 'ganyu', 'diluc'] }).verdict, 'ahorrar');
+assert.equal(one('danica', { ownedIds: [...cryo, 'danica'] }).verdict, 'ahorrar');
 
 // Armas: prudente salvo que sea la mejor de alguien que se usa y no lleve ya una de 5★
 const W = 'Alba Argéntea', using = (weapon) => ({ ownedIds: ['anastasya'], builds: { anastasya: { weapon: weapon && { name: weapon }, artifacts: [{}] } } });

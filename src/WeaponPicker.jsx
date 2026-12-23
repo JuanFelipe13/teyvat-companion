@@ -56,7 +56,7 @@ export default function WeaponPicker({ char, value, onChange }) {
               className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer ${i === at ? 'bg-slate-800' : ''}`}>
               <span className={`text-xs font-bold ${w.rarity === 5 ? 'text-amber-300' : w.rarity === 4 ? 'text-purple-300' : 'text-sky-300'}`}>{w.rarity}★</span>
               <span className="flex-1">{w.name}{w.name === value && <span className="text-xs text-slate-400"> (la que lleva)</span>}</span>
-              {best.includes(w.name) && <span className="text-[11px] font-bold text-emerald-300">Recomendada</span>}
+              {best.includes(w.name) && <span className="text-xs font-bold text-emerald-300">Recomendada</span>}
             </li>
           ))}
         </ul>

@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+/* La letra pequeña de la app: 13 px y con aire entre líneas */
+@theme { --text-xs: 0.8125rem; --text-xs--line-height: 1.5; }
 button:not(:disabled), select { cursor: pointer; }
 :focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
 :root { color-scheme: dark; }
+/* Los botones que son solo texto se pueden pulsar un poco por fuera, sin mover lo de alrededor */
+button.hover\:underline { position: relative; }
+button.hover\:underline::after { content: ''; position: absolute; inset: -7px 0; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

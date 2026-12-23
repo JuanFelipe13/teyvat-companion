@@ -1,7 +1,7 @@
 {
   "name": "teyvat-companion",
   "productName": "TF Genshin Checker",
-  "version": "2.2.0-beta.1",
+  "version": "2.2.0-beta.2",
   "description": "Equipos, artefactos y deseos de Genshin Impact",
   "author": "TF Genshin Checker",
   "private": true,
@@ -10,7 +10,7 @@
   "scripts": {
     "datos": "node scripts/update-data.mjs",
     "equipos": "node scripts/update-teams.mjs",
-    "test": "node test/check.mjs && node test/scanner.mjs && node test/wishes.mjs && node test/banners.mjs && node test/myteams.mjs && node test/alerts.mjs",
+    "test": "node test/check.mjs && node test/scanner.mjs && node test/wishes.mjs && node test/banners.mjs && node test/myteams.mjs && node test/alerts.mjs && node test/totals.mjs && node test/wiki.mjs",
     "build": "vite build",
     "start": "vite build && electron .",
     "instalador": "vite build && electron-builder --win nsis --publish never",
@@ -18,7 +18,11 @@
   },
   "build": {
     "appId": "local.teyvat.companion",
-    "publish": { "provider": "github", "owner": "JuanFelipe13", "repo": "tf-genshin-checker" },
+    "publish": {
+      "provider": "github",
+      "owner": "JuanFelipe13",
+      "repo": "tf-genshin-checker"
+    },
     "detectUpdateChannel": false,
     "files": [
       "dist/**",
@@ -41,7 +45,9 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "installerLanguages": ["es_ES"],
+      "installerLanguages": [
+        "es_ES"
+      ],
       "language": "3082",
       "createDesktopShortcut": "always"
     }

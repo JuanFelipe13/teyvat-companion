@@ -70,6 +70,29 @@ export function evaluate(artifact, char) {
   return { cv, score, tier, verdict: VERDICT[tier], tips, mainOk, setOk };
 }
 
+// Por qué una pieza tiene esa nota y qué debería llevar en su lugar
+export function explain(artifact, char) {
+  const { piece, mainStat, substats } = artifact, { guide } = char, now = evaluate(artifact, char), list = (x, type = 'conjunction') => new Intl.ListFormat('es', { type }).format(x);
+  const accepted = guide.main[piece] ?? MAIN_STATS[piece], has = (n) => substats.some((s) => s.name === n);
+  const main = now.mainOk ? mainStat : accepted.find((m) => !has(m)) ?? accepted[0];
+  const subs = substats.map((s) => { const i = guide.subs.indexOf(s.name); return { ...s, worth: i < 0 ? 0 : i < 2 ? 3 : i < 4 ? 2 : 1 }; }); // 3 muy útil, 2 útil, 1 aporta poco, 0 no le sirve
+  const wanted = guide.subs.slice(0, 4).filter((n) => n !== main), missing = wanted.filter((n) => !has(n));
+  const bad = subs.filter((s) => s.worth < 2 || s.name === main).sort((a, b) => a.worth - b.worth), n = Math.min(bad.length, missing.length);
+  // La misma pieza con las mejoras repartidas igual, pero en substats que sí quiere
+  const swapped = substats.map((s) => { const i = bad.findIndex((x) => x.name === s.name); return i < 0 || i >= n ? s : { name: missing[i], value: Math.max(1, Math.round(s.value / (ROLL[s.name] * 0.85))) * ROLL[missing[i]] * 0.85 }; });
+  const after = evaluate({ ...artifact, mainStat: main, substats: swapped }, char), advice = [];
+  if (!now.mainOk) advice.push(`${piece} con ${list(accepted, 'disjunction')} como stat principal, en lugar de ${mainStat}.`);
+  if (n) advice.push(`${list(missing, n < missing.length ? 'disjunction' : 'conjunction')} en lugar de ${list(bad.slice(0, n).map((s) => s.name))}.`);
+  else if (now.mainOk && now.tier !== 'S' && substats.length) advice.push(`Las mismas substats, pero con más mejoras en ${list(wanted.slice(0, 2), 'disjunction')}.`);
+  const useless = subs.filter((s) => s.worth < 2).length;
+  const reason = !now.mainOk ? `Su stat principal, ${mainStat}, no le sirve.`
+    : !substats.length ? 'Faltan sus substats por leer.'
+    : now.tier === 'S' ? 'Casi todo lo que lleva le sirve. No la cambies.'
+    : useless ? `${useless} de sus ${subs.length} substats ${useless > 1 ? 'le aportan' : 'le aporta'} poco o nada.`
+    : 'Sus substats son buenas, pero las mejoras no cayeron en las que más le importan.';
+  return { ...now, reason, subs, advice, after: after.score > now.score && (n || !now.mainOk) && !swapped.some((s) => s.name === main) ? after : null }; // una stat no puede ser principal y substat a la vez
+}
+
 // Mejores dueños para una pieza, entre los personajes que tienes
 export function rankOwners(artifact, ownedIds) {
   return ownedIds.map((id) => charMap[id]).filter((c) => c?.guide)
@@ -103,6 +126,8 @@ function matchLabel(text) {
   const el = /(bon|dmg|dano)/.test(t) && t.match(/pyro|hydro|eiectro|dendro|anemo|cryo|geo|fisico|physicai/)?.[0];
   if (el) return `Bono Daño ${/fis|phy/.test(el) ? 'Físico' : ELEMENTS.find((e) => fold(e) === el)}`;
   for (const [stat, ...keys] of LABELS) if (keys.some((k) => t === k || (k.length > 6 && lev(t, k) <= 2))) return stat;
+  // El juego resalta los atributos recomendados con una franja clara, y su borde se lee como letras sueltas delante ("CYProb. CRIT")
+  for (const [stat, ...keys] of LABELS) if (keys.some((k) => k.length > 2 && t.length > k.length && t.length - k.length <= (k.length > 6 ? 3 : 2) && lev(t.slice(-k.length), k) <= (k.length > 6 ? 1 : 0))) return stat;
   return null;
 }
 const FLAT = { Vida: 'Vida plana', ATQ: 'ATQ plano', DEF: 'DEF plana' };
@@ -121,9 +146,9 @@ function rereadings({ name, value }) {
   return [...out];
 }
 
-// Un número con las letras que el lector pone en lugar de cifras: "IO.I", "10.S", "5.B"
-const D = '[\\dIilOoSsBGZz|]', NUM = `${D}+(?:\\s?[.,\\s]\\s?${D}{1,3})?(?![A-Za-z])`;
-const DIGIT = { I: 1, i: 1, l: 1, '|': 1, O: 0, o: 0, S: 5, s: 5, B: 8, G: 6, Z: 2, z: 2 };
+// Un número con las letras que el lector pone en lugar de cifras: "IO.I", "10.S", "5.B". Con la letra del juego, un 6 al principio sale como "¿" o "()"
+const D = '[\\dIilOoSsBGZz|¿]', NUM = `${D}+(?:\\s?[.,\\s]\\s?${D}{1,3})?(?![A-Za-z])`;
+const DIGIT = { I: 1, i: 1, l: 1, '|': 1, O: 0, o: 0, S: 5, s: 5, B: 8, G: 6, '¿': 6, Z: 2, z: 2 };
 const WITH_PLUS = new RegExp(`^(.{2,}?)\\s*\\+\\s*(${NUM})(.*)$`), NO_PLUS = /^(\D{2,}?)\s*(\d[\d.,\s]*)(.*)$/;
 const ONLY_VALUE = new RegExp(`^\\+\\s*${NUM}\\s*(%|$)`);
 function parseSub(text, needPlus = true, anyValue = false) {
@@ -146,7 +171,7 @@ function parseSub(text, needPlus = true, anyValue = false) {
 // Deja una substat por línea: separa "Prob. CRIT+10.5% ATQ+33" y junta el nombre con su valor si salieron por separado
 function tidy(rawLines) {
   const lines = rawLines.flatMap((l) => {
-    const words = l.text.trim().replace(/†|\s[tT]\s?(?=\d)/g, '+').split(/\s+/), parts = [[]];
+    const words = l.text.trim().replace(/†|\s[tT]\s?(?=\d)/g, '+').replace(/\+\s*\(\)(?=[\d.,])/g, '+6').split(/\s+/), parts = [[]];
     words.forEach((w, i) => {
       const rest = words.slice(i).join(' ');
       if (/\+\s*\S/.test(parts.at(-1).join(' ')) && /^[^\d+(]/.test(w) && matchLabel(rest.split('+')[0]) && rest.includes('+')) parts.push([]);
@@ -160,7 +185,8 @@ function tidy(rawLines) {
     const names = lines.filter((n) => !used.has(n) && !n.text.includes('+') && matchLabel(n.text));
     const row = names.filter((n) => Math.abs(n.y + n.h / 2 - v.y - v.h / 2) < 0.6 * v.h && n.x < v.x && v.x - n.x < 25 * v.h).sort((a, b) => b.x - a.x)[0];
     const n = row ?? names.filter((n) => v.y > n.y && v.y - n.y < 2 * n.h && Math.abs(n.x - v.x) < 4 * n.h).at(-1);
-    if (!n || !parseSub(n.text + v.text)) return v; // el nivel ("+20") no es el valor de la stat principal
+    const sub = n && parseSub(n.text + v.text);
+    if (!sub || (/^\+\s*\d+$/.test(v.text) && sub.value <= 20 && !possible(sub))) return v; // el nivel ("+20") no es el valor de la stat principal
     used.add(n);
     return { ...n, text: `${n.text}${v.text}` };
   });
@@ -191,6 +217,7 @@ function clear(hits, field) {
 }
 const SLOT = [[/^(fior|fiower)/, 'Flor'], [/^(piuma|piume)/, 'Pluma'], [/^(arenas|sands)/, 'Reloj'], [/^(caiiz|gobiet)/, 'Cáliz'], [/^(tiara|corona|circiet)/, 'Corona']];
 
+const NO_SET = 'No pude leer el set.', fewSubs = (n) => `Leí ${n} substats: si tiene más, complétalas a mano.`;
 export function parseArtifact(rawLines) {
   const lines = tidy(rawLines);
   const near = (a, b) => Math.abs(a.x - b.x) < 4 * a.h;
@@ -246,7 +273,7 @@ export function parseArtifact(rawLines) {
   const proof = [...new Set([...setHits, ...pieceHits].map((h) => h.set))]
     .map((name) => ({ set: name, score: best(setHits, name) + best(pieceHits, name) })).sort((a, b) => b.score - a.score);
   const set = proof[0]?.score >= 0.84 ? clear(proof, 'set') : null; // con una sola prueba, y floja, mejor preguntar
-  if (!set) warnings.push('No pude leer el set.');
+  if (!set) warnings.push(NO_SET);
 
   const subs = group.map((g) => g.sub);
   const stars = subs.filter((s) => possible(s, 4)).length > subs.filter((s) => possible(s)).length ? 4 : 5;
@@ -257,8 +284,24 @@ export function parseArtifact(rawLines) {
     warnings.push(`Leí ${s.name} ${s.value}${unit}, que no es posible, y puse ${options[0]}${unit}: compruébalo.`);
     return { ...s, value: options[0] };
   });
-  if (group.length < 4) warnings.push(`Leí ${group.length} substats: si tiene más, complétalas a mano.`);
+  if (group.length < 4) warnings.push(fewSubs(group.length));
   return { piece, mainStat, set, substats, warnings };
+}
+
+// Junta dos lecturas de la misma ficha: manda la más completa y la otra rellena lo que falte, si es un valor posible
+export function mergeReads(...reads) {
+  const [best, ...rest] = reads.filter(Boolean).sort((a, b) => b.substats.length - a.substats.length || a.warnings.length - b.warnings.length);
+  if (!best) return null;
+  const out = { ...best, substats: [...best.substats] };
+  for (const o of rest) {
+    for (const s of o.substats) if (out.substats.length < 4 && possible(s) && !out.substats.some((x) => x.name === s.name)) out.substats.push(s);
+    const doubt = (w) => /tipo de pieza|stat principal/.test(w);
+    if (out.warnings.some(doubt) && !o.warnings.some(doubt)) { out.piece = o.piece; out.mainStat = o.mainStat; out.warnings = out.warnings.filter((w) => !doubt(w)); }
+    if (!out.set && o.set) { out.set = o.set; out.warnings = out.warnings.filter((w) => w !== NO_SET); }
+  }
+  if (out.substats.length !== best.substats.length) out.warnings = out.warnings.filter((w) => !/^Leí \d substats/.test(w));
+  if (out.substats.length < 4 && !out.warnings.some((w) => /^Leí \d substats/.test(w))) out.warnings = [...out.warnings, fewSubs(out.substats.length)];
+  return out;
 }
 
 // ---------- Datos públicos del UID (Enka.Network) ----------
@@ -357,12 +400,13 @@ export function recommendTeams(ownedIds, withId = null, { sort = 'sources', buil
   return { total: full.length, totals: { full: full.length, near: near.length, far: far.length }, full: pick(full, 20), near: pick(near, withId ? 15 : 8), far: pick(far, 20).sort((a, b) => a.missing.length - b.missing.length) };
 }
 
+const hasSet = (part, b) => (setCounts(b)[part.slice(2)] ?? 0) >= +part[0]; // "4 X" completo
 // Orienta sobre si el jugador hará más o menos daño que con el equipamiento habitual: el que indica la página o, si no lo dice, el de la guía del personaje.
 // ponytail: es una comparación por reglas (constelación, arma y nota de los artefactos), no un cálculo de daño
-export function compareGear(team, builds) {
+export function compareGear(team, builds, guides) {
   const better = [], worse = [];
   team.members.forEach((id, i) => {
-    const b = builds?.[id], c = charMap[id], ref = team.gear?.[i], guide = c.guide;
+    const b = builds?.[id], c = charMap[id], ref = team.gear?.[i], guide = c.guide, all = guides?.[id]?.builds ?? []; // vale lo que recomiende cualquiera de sus builds
     if (!b) return;
     const usual = ref?.c ?? team.cons?.[id] ?? (c.rarity === 5 ? 0 : null);
     if (id !== 'traveler' && b.cons != null && usual != null && b.cons !== usual) (b.cons > usual ? better : worse).push(`${c.name}: C${b.cons} en vez de C${usual}`);
@@ -372,11 +416,11 @@ export function compareGear(team, builds) {
         const diff = w.name === ref.w ? (w.refine && ref.r ? w.refine - ref.r : 0) : stars(w.name) - stars(ref.w);
         if (diff) (diff > 0 ? better : worse).push(`${c.name}: ${w.name} (${stars(w.name)}★${w.refine ? ` R${w.refine}` : ''}) en vez de ${ref.w} (${stars(ref.w)}★${ref.r ? ` R${ref.r}` : ''})`);
       } else if (guide?.weapons[0] === w.name) better.push(`${c.name}: lleva su mejor arma, ${w.name}`);
-      else if (guide && !guide.weapons.includes(w.name)) worse.push(`${c.name}: ${w.name} no está entre sus armas recomendadas`);
+      else if (guide && ![...guide.weapons, ...all.flatMap((x) => x.weapons.map((y) => y.name))].includes(w.name)) worse.push(`${c.name}: ${w.name} no está entre sus armas recomendadas`);
     }
     if (guide && b.artifacts.length === 5) {
-      const mean = b.artifacts.reduce((a, x) => a + evaluate(x, c).score, 0) / 5, n = setCounts(b);
-      if (!(guide.mix ? guide.sets.slice(0, 2).every((s) => n[s] >= 2) : [...guide.sets, ref?.s?.replace(/^4 /, '')].some((s) => n[s] >= 4))) worse.push(`${c.name}: no lleva completo ninguno de sus sets recomendados`);
+      const fits = all.some((x) => x.sets.some((s) => s.name.split(' + ').every((p) => hasSet(p, b)))), mean = b.artifacts.reduce((a, x) => a + evaluate(x, c).score, 0) / 5, n = setCounts(b);
+      if (!fits && !(guide.mix ? guide.sets.slice(0, 2).every((s) => n[s] >= 2) : [...guide.sets, ref?.s?.replace(/^4 /, '')].some((s) => n[s] >= 4))) worse.push(`${c.name}: no lleva completo ninguno de sus sets recomendados`);
       if (mean >= 65) better.push(`${c.name}: artefactos muy buenos (nota media ${Math.round(mean)} de 100)`);
       else if (mean < 50) worse.push(`${c.name}: artefactos flojos (nota media ${Math.round(mean)} de 100)`);
     }
@@ -386,7 +430,13 @@ export function compareGear(team, builds) {
 
 // ---------- Artefactos añadidos con capturas ----------
 const EMPTY_BUILD = { manual: true, level: 0, cons: null, talents: [], stats: {}, weapon: null, artifacts: [] };
-export const editBuild = (builds, id, patch) => ({ ...builds, [id]: { ...(builds[id] ?? EMPTY_BUILD), ...patch } });
+// La primera vez que se toca algo leído del UID se guarda cómo estaba: totals.js suma los cambios encima
+const asRead = ({ level, asc, stats, weapon, artifacts }) => ({ level, asc, stats, weapon, artifacts });
+export const isRead = (b) => b?.stats?.er > 0 && !b.manual && b.weapon?.level !== 0 && b.artifacts.every((a) => a.level != null);
+export const editBuild = (builds, id, patch) => {
+  const b = builds[id] ?? EMPTY_BUILD;
+  return { ...builds, [id]: { ...b, ...(!b.synced && isRead(b) && { synced: asRead(b) }), ...patch } };
+};
 export function withPiece(builds, id, { piece, set, mainStat, substats }) {
   const rest = (builds[id]?.artifacts ?? []).filter((a) => a.piece !== piece);
   return editBuild(builds, id, { artifacts: [...rest, { piece, set, mainStat, level: null, mainValue: null, substats }] });

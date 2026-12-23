@@ -80,3 +80,13 @@ assert.deepEqual(en, { piece: 'Cáliz', mainStat: 'Bono Daño Anemo', set: 'Somb
 assert.equal(L.equippedBy([at(0, 'Equlpado: Xiangllng')]), 'xiangling');
 assert.equal(read('Vida 20000', 'ATQ 2100', 'Prob. CRIT 65.0%', 'Daño CRIT 180.0%'), null, 'panel del personaje');
 console.log('Lector: todo correcto');
+
+// Captura real del juego: el 6 inicial sale como "¿" y la franja de los atributos recomendados añade letras delante
+const REAL = ['Libación.de tu Sañgre y', 'Cáliz de Eonothem', 'Maestría Elemental', '+20', 'Vida + 299', 'DEF +21', "'DañQCRIT + ¿.2%", 'SProb. CRIT + 15.296.', 'Testimoñió Escarlata: (4)', 'CRIT aumentará en un 16% y'];
+const real = { piece: 'Cáliz', mainStat: 'Maestría Elemental', set: 'Testimonio Escarlata', warnings: [], substats: [{ name: 'Vida plana', value: 299 }, { name: 'DEF plana', value: 21 }, { name: 'Daño CRIT', value: 6.2 }, { name: 'Prob. CRIT', value: 15.2 }] };
+assert.deepEqual(read(REAL), real);
+assert.deepEqual(read(REAL.with(6, 'ISDañQCRIT + ().20/0').with(7, 'CYProb,CRIT+ 15.296. •')), real);
+// Dos lecturas incompletas se completan entre sí
+const half = L.mergeReads(read(REAL.toSpliced(6, 1)), read(REAL.toSpliced(4, 1)));
+assert.deepEqual([half.substats.length, half.warnings], [4, []]);
+assert.equal(L.mergeReads(null, null), null);

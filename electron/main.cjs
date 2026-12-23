@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, Menu, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, globalShortcut, desktopCapturer, screen, Menu, shell, nativeImage, protocol } = require('electron');
 const { spawn } = require('node:child_process');
 const { createInterface } = require('node:readline');
 const { writeFile, unlink } = require('node:fs/promises');
@@ -7,10 +7,13 @@ const path = require('node:path');
 const { autoUpdater } = require('electron-updater');
 const { importWishes } = require('./wishes.cjs');
 const { fetchBanners } = require('./banners.cjs');
+const { createWiki } = require('./wiki.cjs');
 
 // Hasta la 2.1 la app se llamaba Teyvat Companion: se sigue usando su carpeta para no perder los datos
 app.setPath('userData', path.join(app.getPath('appData'), 'Teyvat Companion'));
 if (!app.requestSingleInstanceLock()) app.quit();
+// Las imágenes de la wiki se piden como wiki://img/NOMBRE.png y salen de la copia guardada
+protocol.registerSchemesAsPrivileged([{ scheme: 'wiki', privileges: { standard: true, secure: true } }]);
 
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 const script = (n) => path.join(__dirname, n).replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep);
@@ -36,7 +39,20 @@ function startOcr() {
   p.on('error', gone).on('exit', gone);
   p.stdin.on('error', () => {});
 }
-async function readImage(png) {
+let lastPng = null;
+// Segunda lectura de la última imagen con el texto claro aislado del fondo, para cuando la primera queda a medias
+async function readAgain(scale) {
+  if (!lastPng) return { lines: [] };
+  const full = nativeImage.createFromBuffer(lastPng), img = scale === 1 ? full : full.resize({ width: Math.round(full.getSize().width * scale), quality: 'best' });
+  const { width, height } = img.getSize(), px = img.toBitmap();
+  for (let i = 0; i < px.length; i += 4) {
+    const v = 255 - Math.max(0, Math.min(255, (Math.min(px[i], px[i + 1], px[i + 2]) - 150) * 2.83));
+    px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255;
+  }
+  return readImage(nativeImage.createFromBitmap(px, { width, height }).toPNG(), false);
+}
+async function readImage(png, keep = true) {
+  if (keep) lastPng = png;
   const file = path.join(app.getPath('temp'), `teyvat-${randomUUID()}.png`);
   await writeFile(file, png);
   try {
@@ -163,11 +179,18 @@ function createWindows() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  const wiki = createWiki(path.join(app.getPath('userData'), 'wiki'));
+  protocol.handle('wiki', async (req) => {
+    const image = await wiki.image(new URL(req.url).pathname.slice(1).replace(/\.png$/, ''));
+    return new Response(image, { status: image ? 200 : 404, headers: { 'Content-Type': 'image/png' } });
+  });
+  ipcMain.handle('wiki', (_e, kind, id) => wiki.page(kind, id));
   createWindows();
   startOcr();
   watchGame();
   ipcMain.handle('uid', (_e, uid) => fetchUid(String(uid)));
   ipcMain.handle('read-image', (_e, bytes) => readImage(Buffer.from(bytes)).catch((e) => ({ error: e.message })));
+  ipcMain.handle('read-again', (_e, half) => readAgain(half ? 0.5 : 1).catch((e) => ({ error: e.message })));
   ipcMain.handle('wishes-import', (e, since) => importWishes({ since, onProgress: (p) => e.sender.isDestroyed() || e.sender.send('wishes-progress', p) }));
   ipcMain.handle('banners', () => fetchBanners());
   ipcMain.handle('update-check', checkUpdate);

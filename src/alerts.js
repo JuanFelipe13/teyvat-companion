@@ -1,3 +1,4 @@
+import { totals } from './totals.js';
 import { charMap, evaluate, findAlerts, PIECES, setCounts, WEAPONS } from './logic.js';
 
 const RANK = { grave: 0, mejorable: 1, aviso: 2 };
@@ -87,8 +88,8 @@ export function allAlerts({ builds = {}, ownedIds = [], guides = {}, teams = [] 
     else if (info && !p.weapons.includes(w.name)) add(id, info.rarity < 3 ? 'grave' : info.rarity === 5 ? 'aviso' : 'mejorable', 'arma', `${w.name} no está entre sus armas recomendadas`, `Mira si tienes alguna de estas: ${list(p.weapons.slice(0, 4))}.`, 'guides');
     else if (w.level > 0 && w.level < 80) add(id, w.level < 70 ? 'mejorable' : 'aviso', 'nivel-arma', `Arma a nivel ${w.level}`, 'Subir el arma aumenta el ATQ base y su estadística secundaria. Intenta llegar al menos a 80.', 'guides');
 
-    // Estadísticas de la ficha: dejan de valer si después se cambió algo a mano
-    const fresh = !b.manual && arts.length === 5 && arts.every((a) => a.level != null) && w?.level > 0, s = b.stats ?? {};
+    // Totales: solo si no falta nada por indicar
+    const sum = totals(id, b), fresh = sum?.sure, s = sum?.stats ?? {};
     if (fresh && p.er && s.er > 0 && s.er < p.er) add(id, p.er - s.er > 20 ? 'mejorable' : 'aviso', 'recarga', `Recarga de Energía baja: ${s.er}%`, `Suele necesitar al menos ${p.er}% para tener la Definitiva a tiempo. Depende también de tu equipo.`, 'guides');
     if (fresh && s.cr > 0 && s.cd > 0 && p.chars.every(({ guide: { subs } }) => subs.includes('Prob. CRIT') && subs.includes('Daño CRIT') && subs.slice(0, 2).some((k) => k.includes('CRIT')))) {
       const n = setCounts(b), cr = s.cr + Object.entries(SET_CRIT).reduce((t, [k, v]) => t + (n[k] >= 4 ? v : 0), 0);

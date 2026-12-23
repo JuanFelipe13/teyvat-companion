@@ -17,9 +17,9 @@ const FIELD = [[/picado|ca[ií]da/i, 'ataques en caída'], [/cargad/i, 'ataques 
 
 // Rotación por reglas para equipos sin una publicada. No conoce duraciones ni recargas: es solo un orden de salida.
 // ponytail: se guía por el texto del rol; si hiciera falta afinar, añadir a cada guía cuánto dura su E y su Q
-export function estimateRotation(members) {
+export function estimateRotation(members, lead = null) {
   // A igualdad gana el que va antes en el equipo
-  const dps = members.reduce((best, m) => (fieldScore(m) > fieldScore(best) ? m : best));
+  const dps = lead ?? members.reduce((best, m) => (fieldScore(m) > fieldScore(best) ? m : best));
   const role = (id) => charMap[id].guide.role;
   // Orden comprobado con las rotaciones publicadas: el daño que se queda fuera del campo, mejoras, sanadores y Anemo
   const phase = (id) => (charMap[id].element === 'Anemo' && !isMainDps(id) ? 3 : /^(sub|dps|.*DPS secundario)/i.test(role(id)) ? 0 : heals(id) ? 2 : 1);
@@ -31,6 +31,6 @@ export function estimateRotation(members) {
       : 'Activa sus mejoras cerca del turno del DPS, para que las aproveche';
     return { member, action: 'E, Q', note: does ? `${why}; además ${does}.` : `${why}.` };
   });
-  steps.push({ member: dps, action: `E, Q, ${FIELD.find(([re]) => re.test(role(dps)))[1]}`, note: `${fieldScore(dps) ? '' : 'Nadie del equipo tiene rol de DPS en campo, así que se propone al primero de la lista. '}Se queda en el campo pegando hasta que se acaben las mejoras; después se repite desde el primer paso.` });
+  steps.push({ member: dps, action: `E, Q, ${FIELD.find(([re]) => re.test(role(dps)))[1]}`, note: `${lead || fieldScore(dps) ? '' : 'Nadie del equipo tiene rol de DPS en campo, así que se propone al primero de la lista. '}Se queda en el campo pegando hasta que se acaben las mejoras; después se repite desde el primer paso.` });
   return steps;
 }

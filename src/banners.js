@@ -61,18 +61,23 @@ function pulls(kind, wishes) {
     : `Según tu registro, te faltan como máximo ${plural(cap - w.pity, 'tirada', 'tiradas')} para un 5★ y ${2 * cap - w.pity} para asegurar el promocional.`];
 }
 
+// Los seis últimos en salir: las páginas aún publican pocos equipos suyos, así que no se les puede pedir tantos como al resto
+const RECENT = new Set(CHARACTERS.map((c) => c.avatarId).sort((a, b) => b - a).slice(0, 6));
+
 // ponytail: puntos por reglas (equipos nuevos, páginas que los publican y huecos del roster), no un cálculo de daño
 function adviseCharacter(id, kind, { ownedIds, wishes }) {
   if (ownedIds.includes(id)) return { id, verdict: 'ahorrar', reasons: ['Ya lo tienes: sería un repetido. Suele convenir más ahorrar para alguien que no tengas.'] };
-  const c = charMap[id], owned = new Set([...ownedIds, 'traveler']), mine = ownedIds.map((o) => charMap[o]).filter(Boolean), reasons = [];
+  const c = charMap[id], recent = RECENT.has(c.avatarId), owned = new Set([...ownedIds, 'traveler']), mine = ownedIds.map((o) => charMap[o]).filter(Boolean), reasons = [];
   const missing = (t) => t.members.filter((m) => m !== id && !owned.has(m));
   const mates = TEAMS.filter((t) => t.members.includes(id)), ready = mates.filter((t) => !missing(t).length); // TEAMS va de más a menos páginas
   let score = 0;
   if (ready.length) {
     const best = ready[0], pages = best.sources.length;
     const current = Math.max(0, ...TEAMS.filter((t) => t.members.every((m) => owned.has(m))).map((t) => t.sources.length));
-    score += (ready.length >= 10 ? 2 : ready.length >= 3 ? 1 : 0) + (pages >= 4 ? 2 : pages >= 2 ? 1 : 0);
+    const top = ready.filter((t) => t.tier === 'SS').length, [some, many] = recent ? [1, 3] : [3, 10];
+    score += (ready.length >= many ? 2 : ready.length >= some ? 1 : 0) + (pages >= 4 ? 2 : pages >= 2 || (recent && top) ? 1 : 0);
     reasons.push(`Podrías armar ${plural(ready.length, 'equipo publicado', 'equipos publicados')} que ahora no puedes. El más recomendado, con ${names(best.members.filter((m) => m !== id))}, sale en ${plural(pages, 'página', 'páginas')}.`);
+    if (recent && top) reasons.push(`${ready.length === 1 ? 'Tiene' : top === 1 ? 'Uno de ellos tiene' : `${top} de ellos tienen`} la nota más alta (SS) en Genshin-Builds.`);
     if (pages > current) { score++; reasons.push('Ese equipo lo recomiendan más páginas que cualquiera de los que ya puedes armar.'); }
   } else {
     const near = mates.reduce((a, t) => (!a || missing(t).length < missing(a).length ? t : a), null);
@@ -81,6 +86,7 @@ function adviseCharacter(id, kind, { ownedIds, wishes }) {
     reasons.push(near ? `Aún no podrías completar ningún equipo publicado con ${c.name}. Para el más cercano necesitarías también a ${names(missing(near))}.` : `No hay equipos publicados con ${c.name}.`);
     if (almost.length) reasons.push(`Te quedarías a un solo personaje de ${plural(almost.length, 'equipo publicado', 'equipos publicados')}.`);
   }
+  if (recent && mates.length) reasons.push('Es un personaje reciente: todavía hay pocos equipos publicados con él y pueden salir más.');
   const gaps = rolesOf(c).filter((r) => !mine.some((o) => rolesOf(o).includes(r)));
   if (!mine.some((o) => o.element === c.element)) gaps.unshift(`personaje ${c.element}`);
   else if (rolesOf(c).includes('daño principal') && !gaps.length && !mine.some((o) => o.element === c.element && rolesOf(o).includes('daño principal'))) gaps.push(`daño principal ${c.element}`);

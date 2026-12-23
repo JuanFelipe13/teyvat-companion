@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, ShieldCheck, Sparkles } from 'lucide-react';
 import { charByName, setOffset, wishStats } from './wishes.js';
+import { WikiLink } from './Wiki.jsx';
 import CharacterAvatar from './CharacterAvatar.jsx';
 
 const n1 = (x) => x.toLocaleString('es', { maximumFractionDigits: 1 });
@@ -57,7 +58,7 @@ function Banner({ b, offset, onOffset }) {
               <li key={f.id} className="flex items-center gap-2.5 text-xs">
                 {char ? <CharacterAvatar character={char} size="xs" rounded="rounded-lg" /> : <span aria-hidden="true" className="w-9 h-9 shrink-0 rounded-lg bg-slate-800 border-2 border-amber-400/70 text-amber-300 flex items-center justify-center">★</span>}
                 <span className="flex-1 min-w-0">
-                  <span className="block font-bold text-white truncate">{f.name}</span>
+                  <span className="block font-bold text-white truncate"><WikiLink kind={char ? 'character' : 'weapon'} id={char?.id ?? f.name}>{f.name}</WikiLink></span>
                   <span className="text-slate-400">{f.time.slice(0, 10).split('-').reverse().join('/')}</span>
                 </span>
                 {f.result && <span className={`px-2 py-0.5 rounded border whitespace-nowrap ${RESULT[f.result][1]}`}>{RESULT[f.result][0]}</span>}
@@ -110,7 +111,7 @@ export default function Wishes({ uid, wishes, setWishes, onImport, importing, pr
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-300">
+      <div className="space-y-3 text-sm text-slate-300">
         <div className={`${CARD} p-4 space-y-3`}>
           <h3 className="font-bold text-white flex items-center gap-2"><Download className="w-4 h-4 text-amber-400" /> Cómo importar</h3>
           <ol className="list-decimal pl-5 space-y-1">
@@ -126,12 +127,14 @@ export default function Wishes({ uid, wishes, setWishes, onImport, importing, pr
           </p>
           {!importing && message?.error && <p role="alert" className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">{message.text}</p>}
         </div>
-        <div className={`${CARD} p-4 space-y-2`}>
-          <h3 className="font-bold text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-sky-400" /> Qué lee la app</h3>
+        <details className={`${CARD} p-4`}>
+          <summary className="cursor-pointer font-bold text-white"><ShieldCheck className="inline w-4 h-4 text-sky-400" /> Qué lee la app al importar</summary>
+          <div className="pt-3 space-y-2">
           <p>No es un método oficial de HoYoverse: es el mismo que usan otros contadores de deseos y puede dejar de funcionar con una actualización del juego.</p>
           <p>La app lee el registro del juego para saber dónde está instalado, y ahí busca el enlace temporal que se crea al abrir el historial. Con él pide tus deseos solo a HoYoverse. No guarda ni muestra ese enlace, y no modifica nada del juego.</p>
           <p className="text-xs text-slate-400">El juego solo enseña el último año. Importa de vez en cuando para no perder los más antiguos.</p>
-        </div>
+          </div>
+        </details>
       </div>
 
       {!stats?.total ? (

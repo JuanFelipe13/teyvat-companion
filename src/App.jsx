@@ -1,87 +1,29 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import {
-  LayoutDashboard, Users, Sparkles, Scan, BookOpen, Settings, Search, CheckCircle2, Circle, AlertTriangle, ArrowRight,
-  Zap, Flame, Droplets, Wind, Leaf, Snowflake, Mountain, RotateCcw, Star, Ticket, Swords,
-  Gem, Info, Check, Upload, Camera, Keyboard, RefreshCw, Bell, Image as ImageIcon, ShieldCheck
+import { ArrowLeft,
+  LayoutDashboard, Users, Sparkles, BookOpen, Settings, Search, CheckCircle2, Circle, AlertTriangle, ArrowRight,
+  RotateCcw, Star, Swords,
+  Info, Upload, Camera, Keyboard, RefreshCw, Image as ImageIcon, ShieldCheck
 } from 'lucide-react';
 import {
   CHARACTERS, charMap, recommendTeams, PIECES, MAIN_STATS, SUB_STATS, SETS, isPercent,
-  evaluate, rankOwners, parseArtifact, mapEnka, autoChecklist, setCounts, withPiece, equippedBy
+  evaluate, rankOwners, parseArtifact, mapEnka, withPiece, equippedBy, mergeReads
 } from './logic.js';
 import { TIER_CLASS } from './tiers.js';
 import CharacterAvatar from './CharacterAvatar.jsx';
-import Gear from './Gear.jsx';
 import TeamCard, { ArtifactMark, gearText } from './TeamCard.jsx';
 import { useUpdate, UpdateBanner, UpdateSettings } from './Update.jsx';
 import { loadImage, readGallery } from './gallery.js';
 import guides from './builds.json' with { type: 'json' };
-import BuildDetails from './BuildDetails.jsx';
 import MyTeams from './MyTeams.jsx';
 import Alerts from './Alerts.jsx';
 import { allAlerts } from './alerts.js';
 import Wishes from './Wishes.jsx';
 import { mergeWishes, newestIds, wishStats } from './wishes.js';
 import Banners from './Banners.jsx';
-
-// --- CONFIGURACIÓN DE ELEMENTOS ---
-const ELEMENTS = {
-  Dendro: {
-    name: 'Dendro',
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/15',
-    border: 'border-emerald-500/40',
-    glow: 'shadow-emerald-500/20',
-    icon: Leaf
-  },
-  Hydro: {
-    name: 'Hydro',
-    color: 'text-sky-400',
-    bg: 'bg-sky-500/15',
-    border: 'border-sky-500/40',
-    glow: 'shadow-sky-500/20',
-    icon: Droplets
-  },
-  Pyro: {
-    name: 'Pyro',
-    color: 'text-orange-400',
-    bg: 'bg-orange-500/15',
-    border: 'border-orange-500/40',
-    glow: 'shadow-orange-500/20',
-    icon: Flame
-  },
-  Electro: {
-    name: 'Electro',
-    color: 'text-purple-400',
-    bg: 'bg-purple-500/15',
-    border: 'border-purple-500/40',
-    glow: 'shadow-purple-500/20',
-    icon: Zap
-  },
-  Anemo: {
-    name: 'Anemo',
-    color: 'text-teal-300',
-    bg: 'bg-teal-400/15',
-    border: 'border-teal-400/40',
-    glow: 'shadow-teal-400/20',
-    icon: Wind
-  },
-  Cryo: {
-    name: 'Cryo',
-    color: 'text-cyan-200',
-    bg: 'bg-cyan-300/15',
-    border: 'border-cyan-300/40',
-    glow: 'shadow-cyan-300/20',
-    icon: Snowflake
-  },
-  Geo: {
-    name: 'Geo',
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/15',
-    border: 'border-amber-500/40',
-    glow: 'shadow-amber-500/20',
-    icon: Mountain
-  }
-};
+import CharacterPage from './CharacterPage.jsx';
+import ElementBadge, { ELEMENTS } from './ElementBadge.jsx';
+import Tabs from './Tabs.jsx';
+import Wiki, { WikiContext, WikiDialog, WikiLink } from './Wiki.jsx';
 
 const GUIDED = CHARACTERS.filter((c) => c.guide);
 const INITIAL_ROSTER = ['traveler'];
@@ -90,7 +32,6 @@ const EMPTY_ARTIFACT = {
   substats: [{ name: 'Prob. CRIT', value: 10.1 }, { name: 'Daño CRIT', value: 19.4 }, { name: 'Recarga de Energía', value: 11 }, { name: 'ATQ%', value: 5.3 }]
 };
 const fourSubs = (a) => ({ ...a, substats: [0, 1, 2, 3].map((i) => a.substats[i] ?? { name: '', value: '' }) });
-const IDEAL_LABELS = { cr: ['Prob. CRIT', '%'], cd: ['Daño CRIT', '%'], er: ['Recarga', '%'], em: ['Maestría', ''], hp: ['Vida', ''], atk: ['ATQ', ''], def: ['DEF', ''] };
 
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -103,23 +44,12 @@ function useStored(key, initial) {
   return [value, setValue];
 }
 
-function ElementBadge({ element, size = 'sm' }) {
-  const el = ELEMENTS[element];
-  if (!el) return <span className="text-[11px] text-slate-400">Varios elementos</span>;
-  const Icon = el.icon;
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full border ${el.bg} ${el.border} ${el.color} ${size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'} font-medium`}>
-      <Icon className={size === 'xs' ? 'w-3 h-3' : 'w-3.5 h-3.5'} />
-      {el.name}
-    </span>
-  );
-}
 
 const KEY_NAMES = { ' ': 'Space', '+': 'Plus', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right' };
 
 export default function App() {
   const latest = useRef({});
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('home');
   const [storedIds, setOwnedIds] = useStored('roster', INITIAL_ROSTER);
   // La versión 1.0 guardaba dos Viajeros por separado
   const ownedIds = useMemo(() => [...new Set(storedIds.map((id) => (id.startsWith('traveler') ? 'traveler' : id)))].filter((id) => charMap[id]), [storedIds]);
@@ -128,7 +58,11 @@ export default function App() {
   const [allBuilds, setAllBuilds] = useStored('builds', account?.builds ? { [account.uid]: account.builds } : {});
   const builds = allBuilds[account?.uid ?? ''] ?? {};
   const setBuilds = (change) => { const uid = latest.current.account?.uid ?? ''; setAllBuilds((all) => ({ ...all, [uid]: change(all[uid] ?? {}) })); };
-  const [gearCharId, setGearCharId] = useState(null);
+  const [charId, setCharId] = useState('raiden'); // personaje abierto en su página
+  const [charTab, setCharTab] = useState('build'); // pestaña abierta de esa página
+  const [evalBack, setEvalBack] = useState(null); // si se llegó a Evaluar desde otra pantalla
+  const [back, setBack] = useState({ tab: 'roster', y: 0 }); // de dónde se vino, para volver al mismo sitio
+  const [wikiStack, setWikiStack] = useState([]);
   const [uidInput, setUidInput] = useState(account?.uid ?? '');
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState(null);
@@ -141,8 +75,10 @@ export default function App() {
   const [gameActive, setGameActive] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [mineOnly, setMineOnly] = useState(ownedIds.length > 1);
   const [galleryReads, setGalleryReads] = useState(0);
   const [elementFilter, setElementFilter] = useState('Todos');
+  const [teamUi, setTeamUi] = useState({}); // en Mis Teams: equipo abierto, pestaña y personaje, para volver igual
   const [expandedTeamId, setExpandedTeamId] = useState(null);
   const update = useUpdate();
   const [teamCharId, setTeamCharId] = useState('');
@@ -153,8 +89,6 @@ export default function App() {
   const [wishes, setWishes] = useStored('wishes', {}); // { [uid]: { items, offset } }
   const [importing, setImporting] = useState(false);
   const [wishProgress, setWishProgress] = useState(null);
-  const [guideSearch, setGuideSearch] = useState('');
-  const [selectedGuideCharId, setSelectedGuideCharId] = useState('raiden');
   const [checklists, setChecklists] = useStored('checklists', {});
 
   const fileInputRef = useRef(null);
@@ -197,8 +131,20 @@ export default function App() {
   // Recibe el resultado del lector (tecla global, botón, pegar o subir imagen)
   const handleScan = async (res, fromGame = false) => {
     setIsScanning(false);
+    setWikiStack([]); // que la ficha abierta no tape el resultado
     if (res.image) setPreviewImage(res.image);
-    const art = res.error ? null : parseArtifact(res.lines);
+    let art = res.error ? null : parseArtifact(res.lines), again = null;
+    const retry = async () => {
+      // Cada tamaño se equivoca en sitios distintos: se prueba el otro solo si aún falta algo
+      for (const half of [true, false]) {
+        const { lines = [], error } = await window.teyvat.readAgain(half);
+        if (error) console.error('Segunda lectura:', error);
+        again = [...(again ?? []), ...lines];
+        art = mergeReads(art, parseArtifact(lines));
+        if (art?.substats.length === 4 && !art.warnings.length) break;
+      }
+    };
+    if (art && (art.substats.length < 4 || art.warnings.length)) await retry();
     if (!art && !res.error) {
       try {
         const read = await readGallery(res.lines, await createImageBitmap(await loadImage(res.image)), res.ocrWidth);
@@ -212,6 +158,7 @@ export default function App() {
           setElementFilter('Todos');
           setGalleryReads((n) => n + 1);
           setSearchQuery('');
+          setMineOnly(true);
           setActiveTab('roster');
           const text = `Tienes ${read.owned.length} de los personajes que se ven: ${added.length ? `${added.length} nuevos en tu roster` : 'ya estaban todos marcados'}.${removed.length ? ` Quité ${removed.length} que no tienes.` : ''}`;
           showToast(text);
@@ -220,6 +167,7 @@ export default function App() {
         }
       } catch { /* si la imagen no se puede analizar, se avisa abajo como siempre */ }
     }
+    if (!art && !res.error) await retry();
     if (!art) {
       const error = res.error ?? 'No encontré un artefacto ni la galería de personajes en la imagen. Para un artefacto, abre sus detalles y que se vean las 4 substats.';
       setWarnings([error]);
@@ -228,12 +176,12 @@ export default function App() {
       return;
     }
     const owners = rankOwners(art, ownedIds).slice(0, 3);
-    const adding = latest.current.activeTab === 'gear', wearer = equippedBy(res.lines) ?? (adding ? latest.current.gearId : null);
+    const adding = latest.current.activeTab === 'char' && !!latest.current.gearId, wearer = equippedBy(res.lines) ?? (again && equippedBy(again)) ?? (adding ? latest.current.gearId : null);
     // Si no se leyó bien el tipo, la stat principal o el set, no se guarda sola: se revisa a mano
     const doubt = art.warnings.some((w) => !w.startsWith('Leí'));
     const saved = wearer && !doubt ? savePiece(wearer, art) : null;
     setWarnings(art.warnings);
-    if (saved && adding) setGearCharId(wearer);
+    if (saved && adding) { setCharId(wearer); setCharTab('editar'); }
     else {
       setActiveTab('evaluator');
       setEvalArtifact(fourSubs(art));
@@ -244,7 +192,7 @@ export default function App() {
   };
 
   const scanBlob = async (blob) => {
-    if (!['roster', 'gear'].includes(latest.current.activeTab)) setActiveTab('evaluator');
+    if (!['roster', 'char'].includes(latest.current.activeTab)) setActiveTab('evaluator');
     setIsScanning(true);
     const image = URL.createObjectURL(blob);
     setPreviewImage(image);
@@ -278,7 +226,7 @@ export default function App() {
   };
 
   // Los avisos externos usan siempre la versión actual de estas funciones
-  const gearId = ownedIds.includes(gearCharId) ? gearCharId : ownedIds[0];
+  const gearId = ownedIds.includes(charId) ? charId : null;
   latest.current = { handleScan, scanBlob, handleSyncUid, account, builds, ownedIds, activeTab, gearId };
   useEffect(() => {
     const offCapture = window.teyvat.onCapture((res) => latest.current.handleScan(res, true));
@@ -326,22 +274,35 @@ export default function App() {
 
   const filteredRoster = useMemo(() => {
     return CHARACTERS
-      .filter((c) => plain(c.name).includes(plain(searchQuery)) && (elementFilter === 'Todos' || c.element === elementFilter))
+      .filter((c) => plain(c.name).includes(plain(searchQuery)) && (elementFilter === 'Todos' || c.element === elementFilter) && (!mineOnly || ownedIds.includes(c.id)))
       .sort((a, b) => ownedIds.includes(b.id) - ownedIds.includes(a.id));
     // El orden solo se recalcula al filtrar o leer la galería, para que las tarjetas no salten al marcarlas
-  }, [searchQuery, elementFilter, activeTab, galleryReads]);
+  }, [searchQuery, elementFilter, mineOnly, activeTab, galleryReads]);
 
   const alerts = useMemo(() => allAlerts({ builds, ownedIds, guides, teams: myTeams }), [allBuilds, account, ownedIds, myTeams]);
   const alertCount = alerts.filter((a) => a.kind !== 'sin-datos').length;
+  const goTo = (tab, y = 0, from = null) => { setEvalBack(from); setActiveTab(tab); setTimeout(() => window.scrollTo(0, y)); };
+  const openChar = (id, tab = 'build') => {
+    if (!['char', 'evaluator'].includes(activeTab)) setBack({ tab: activeTab, y: window.scrollY });
+    setCharId(id);
+    setCharTab(tab);
+    setWarnings([]);
+    setWikiStack([]);
+    goTo('char');
+  };
+  const openGear = (id) => openChar(id, 'editar');
+  const goBack = () => goTo(back.tab, back.y);
+  const openWiki = (kind, id) => setWikiStack((s) => (s.at(-1)?.kind === kind && s.at(-1).id === id ? s : [...s, { kind, id }]));
   const reviewAlert = (alert) => {
     const id = alert.charId ?? alert.charIds?.[0];
-    if (id) { setEvalCharId(id); setGearCharId(id); setSelectedGuideCharId(id); }
+    if (alert.action !== 'evaluator') return id ? openChar(id, alert.action === 'guides' ? 'guia' : 'editar') : goTo('roster');
+    if (activeTab !== 'char') setBack({ tab: activeTab, y: window.scrollY });
+    if (id) { setEvalCharId(id); setCharId(id); }
     setWarnings([]);
     setPreviewImage(null);
     if (alert.artifact) setEvalArtifact(fourSubs(alert.artifact));
-    setActiveTab(alert.action);
+    goTo('evaluator', 0, { tab: activeTab, y: window.scrollY });
   };
-  const openGear = (id) => { setGearCharId(id); setWarnings([]); setActiveTab('gear'); };
   // Tiradas acumuladas, solo si el historial importado permite saberlas
   const pity = useMemo(() => {
     const mine = wishes[account?.uid] ?? (account ? null : Object.values(wishes)[0]);
@@ -353,31 +314,22 @@ export default function App() {
   const evaluation = useMemo(() => evaluate(evalArtifact, evalChar), [evalArtifact, evalChar]);
   const owners = useMemo(() => rankOwners(evalArtifact, ownedIds).slice(0, 4), [evalArtifact, ownedIds]);
 
-  const selectedGuideChar = charMap[selectedGuideCharId];
-  const guide = selectedGuideChar.guide;
-  const detail = guides[selectedGuideCharId];
-  const guideBuild = builds[selectedGuideCharId];
-  const currentChecklist = { ...autoChecklist(selectedGuideCharId, guideBuild), ...(guideBuild && { level: guideBuild.level >= detail.level.goal }), ...checklists[selectedGuideCharId] };
-  const toggleChecklist = (key) =>
-    setChecklists((prev) => ({ ...prev, [selectedGuideCharId]: { ...prev[selectedGuideCharId], [key]: !currentChecklist[key] } }));
   const toggleCharacter = (id) => setOwnedIds(ownedIds.includes(id) ? ownedIds.filter((x) => x !== id) : [...ownedIds, id]);
   const setSub = (i, patch) => setEvalArtifact((a) => ({ ...a, substats: a.substats.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
 
+  // Cada botón del menú agrupa una o dos vistas
   const navItems = [
-    { id: 'overview', label: 'Inicio / Resumen', icon: LayoutDashboard },
-    { id: 'roster', label: 'Mi Roster', icon: Users, badge: ownedIds.length },
-    { id: 'teams', label: 'Equipos Recomendados', icon: Sparkles, badge: bestTeams.total.toLocaleString('es') },
-    { id: 'myteams', label: 'Mis Teams', icon: Swords, badge: myTeams.length || undefined },
-    { id: 'gear', label: 'Mis Artefactos', icon: Gem, badge: `${ownedIds.filter((id) => builds[id]?.artifacts.length === 5).length}/${ownedIds.length}` },
-    { id: 'alerts', label: 'Alertas', icon: Bell, badge: alertCount || undefined },
-    { id: 'evaluator', label: 'Evaluador & Escáner', icon: Scan },
-    { id: 'guides', label: 'Guía de Builds', icon: BookOpen },
-    { id: 'banners', label: 'Banners', icon: Star },
-    { id: 'wishes', label: 'Mis Deseos', icon: Ticket },
-    { id: 'settings', label: 'Ajustes', icon: Settings }
+    { label: 'Inicio', icon: LayoutDashboard, badge: alertCount || undefined, tabs: ['home'] },
+    { label: 'Personajes', icon: Users, badge: ownedIds.length, tabs: ['roster', 'evaluator', 'char'], views: { roster: 'Mis personajes', evaluator: 'Evaluar un artefacto' } },
+    { label: 'Equipos', icon: Swords, badge: myTeams.length || undefined, tabs: ['myteams', 'teams'], views: { myteams: 'Mis Teams', teams: 'Recomendados' } },
+    { label: 'Deseos', icon: Star, tabs: ['banners', 'wishes'], views: { banners: 'Banners', wishes: 'Mis Deseos' } },
+    { label: 'Wiki', icon: BookOpen, tabs: ['wiki'] },
+    { label: 'Ajustes', icon: Settings, tabs: ['settings'], last: true }
   ];
+  const section = navItems.find((n) => n.tabs.includes(activeTab));
 
   return (
+    <WikiContext.Provider value={openWiki}>
     <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col lg:flex-row font-sans selection:bg-amber-400/30">
       {/* Notificación flotante */}
       {toast && (
@@ -408,7 +360,7 @@ export default function App() {
             <h1 className="font-bold text-base tracking-tight text-white leading-none">
               TF Genshin Checker
             </h1>
-            <p className="text-[11px] text-sky-400 mt-1">Versión beta</p>
+            <p className="text-xs text-sky-400 mt-1">Versión beta</p>
           </div>
         </div>
 
@@ -416,12 +368,13 @@ export default function App() {
         <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto flex-1 min-h-0">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = item === section;
             return (
               <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+                key={item.label}
+                onClick={() => goTo(item.tabs[0])}
+                aria-current={active ? 'page' : undefined}
+                className={`${item.last ? 'lg:mt-auto ' : ''}flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
                   active
                     ? 'bg-gradient-to-r from-amber-400/20 to-sky-400/10 text-amber-300 border border-amber-400/40'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'
@@ -433,7 +386,7 @@ export default function App() {
                 </span>
                 {item.badge !== undefined && (
                   <span
-                    className={`text-[11px] px-1.5 py-0.5 rounded-full ${
+                    className={`text-xs px-1.5 py-0.5 rounded-full ${
                       active ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400'
                     }`}
                   >
@@ -449,14 +402,14 @@ export default function App() {
         <div className="hidden lg:block p-4 border-t border-slate-800/80 space-y-2.5 bg-slate-950/30">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">UID Activo</span>
-            <span className={`${account ? 'text-emerald-400' : 'text-slate-500'} font-semibold flex items-center gap-1`}>
+            <span className={`${account ? 'text-emerald-400' : 'text-slate-400'} font-semibold flex items-center gap-1`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current" />
               {account?.uid ?? 'Sin conectar'}
             </span>
           </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">Atajo Captura</span>
-            <kbd className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-amber-300 font-mono text-[11px]">
+            <kbd className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-amber-300 font-mono text-xs">
               {captureHotkey}
             </kbd>
           </div>
@@ -470,7 +423,7 @@ export default function App() {
           {/* Sync UID */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl p-1 pl-3 w-full sm:w-auto">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">UID</span>
+              <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">UID</span>
               <input
                 type="text"
                 value={uidInput}
@@ -490,7 +443,7 @@ export default function App() {
                 {syncing ? 'Buscando...' : 'Sincronizar UID'}
               </button>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs text-slate-400">
               {gameActive ? 'Genshin detectado' : account ? `${account.nickname} • ${new Date(account.when).toLocaleDateString('es')}` : 'Lee solo tu perfil público'}
             </span>
           </div>
@@ -505,16 +458,9 @@ export default function App() {
             >
               <Camera className="w-4 h-4" />
               Capturar pantalla
-              <kbd className="px-1.5 py-0.5 rounded bg-slate-950/20 text-slate-950 font-mono text-[11px]">
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-950/20 text-slate-950 font-mono text-xs">
                 {captureHotkey}
               </kbd>
-            </button>
-            <button
-              onClick={() => setActiveTab('settings')}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors"
-              title="Cambiar tecla de captura"
-            >
-              <Keyboard className="w-4 h-4" />
             </button>
           </div>
         </header>
@@ -522,133 +468,48 @@ export default function App() {
         {/* Área Principal */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <UpdateBanner update={update} />
+          {section.views && activeTab !== 'char' && (
+            <Tabs label={section.label} items={Object.entries(section.views)} value={activeTab} onChange={(tab) => goTo(tab)} />
+          )}
           {/* === PESTAÑA 1: INICIO / RESUMEN === */}
-          {activeTab === 'overview' && (
+          {activeTab === 'home' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-white">Panel General</h2>
-                <p className="text-sm text-slate-400 mt-1">
-                  Resumen de tu cuenta, equipos listos para usar y alertas de artefactos por optimizar.
-                </p>
+                <h2 className="text-2xl font-bold text-white">Inicio</h2>
               </div>
-
-              {/* Tarjetas de Estado */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-slate-400">Personajes en tu Roster</p>
-                    <p className="text-3xl font-black text-white mt-1">{ownedIds.length}</p>
-                    <p className="text-[11px] text-emerald-400 mt-1">de {CHARACTERS.length} disponibles</p>
-                  </div>
-                  <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
-                    <Users className="w-5 h-5 text-sky-400" />
-                  </div>
-                </div>
-
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-slate-400">Equipos Completos</p>
-                    <p className="text-3xl font-black text-white mt-1">{bestTeams.total.toLocaleString('es')}</p>
-                    <p className="text-[11px] text-amber-300 mt-1">combinaciones posibles</p>
-                  </div>
-                  <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-amber-400" />
-                  </div>
-                </div>
-
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-slate-400">Alertas</p>
-                    <p className="text-3xl font-black text-rose-400 mt-1">{alertCount}</p>
-                    <p className="text-[11px] text-slate-400 mt-1">{Object.keys(builds).length ? 'mejoras detectadas' : 'añade tus artefactos para verlas'}</p>
-                  </div>
-                  <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
-                    <Bell className="w-5 h-5 text-rose-400" />
-                  </div>
-                </div>
-
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-slate-400">Atajo de Captura</p>
-                    <p className="text-2xl font-black text-amber-300 mt-1 font-mono">[ {captureHotkey} ]</p>
-                    <button
-                      onClick={() => setActiveTab('settings')}
-                      className="text-[11px] text-sky-400 hover:underline mt-1"
-                    >
-                      Cambiar tecla
-                    </button>
-                  </div>
-                  <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                    <Camera className="w-5 h-5 text-emerald-400" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                {/* Alertas de Mejora Rápida */}
-                <div className="xl:col-span-7 bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-white flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400" />
-                      Alertas de Mejora Rápida
-                    </h3>
-                    <span className="text-[11px] text-slate-400">Revisión automática</span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {!alertCount && (
-                      <p className="text-sm text-slate-400">
-                        {Object.keys(builds).length
-                          ? 'No hay nada urgente por mejorar en lo que has añadido.'
-                          : 'Escribe tu UID arriba y pulsa Sincronizar, o añade tus artefactos con capturas en Mis Artefactos.'}
-                      </p>
-                    )}
-                    {alerts.filter((a) => a.charId).slice(0, 5).map((alert) => (
-                      <div
-                        key={alert.id}
-                        className={`rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          alert.severity === 'grave'
-                            ? 'bg-rose-500/10 border-rose-500/30'
-                            : 'bg-amber-500/10 border-amber-500/30'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-white">{charMap[alert.charId].name}</span>
-                            <span className="text-xs text-rose-300 font-medium">{alert.title}</span>
-                          </div>
-                          <p className="text-xs text-slate-300 mt-1">{alert.detail}</p>
-                        </div>
-                        <button
-                          onClick={() => reviewAlert(alert)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 px-3 py-2 rounded-lg whitespace-nowrap self-start sm:self-auto"
-                        >
-                          Revisar
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+              {!Object.keys(builds).length && (
+                <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+                  <h3 className="text-xl font-bold text-white">Empieza aquí</h3>
+                  <ol className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {[
+                      ['Marca tus personajes', 'Pulsa los que tienes o sube una captura de la galería del juego.', 'Ir a Personajes', () => goTo('roster')],
+                      ['Añade lo que llevan', 'Escribe tu UID arriba y pulsa Sincronizar, o abre un personaje y usa capturas.', 'Elegir un personaje', () => goTo('roster')],
+                      ['Mira tus equipos', 'Verás cuáles puedes armar ya y qué ponerle a cada uno.', 'Ver recomendados', () => goTo('teams')]
+                    ].map(([title, text, label, go], i) => (
+                      <li key={title} className="flex flex-col gap-2 rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-sm">
+                        <p className="font-bold text-white"><span className="text-amber-300">{i + 1}.</span> {title}</p>
+                        <p className="flex-1 text-slate-300">{text}</p>
+                        <button onClick={go} className="self-start px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 font-bold text-amber-300 hover:bg-slate-800">{label}</button>
+                      </li>
                     ))}
-                    {alertCount > 0 && <button onClick={() => setActiveTab('alerts')} className="text-xs font-bold text-sky-400 hover:underline">Ver todas las alertas ({alertCount})</button>}
-                  </div>
-                </div>
+                  </ol>
+                </section>
+              )}
 
                 {/* Vista previa del mejor equipo */}
-                <div className="xl:col-span-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div className="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-bold text-white flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-amber-400" />
-                        Tu Mejor Equipo Actual
+                        Tu mejor equipo ahora
                       </h3>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                        {bestTeam ? `${bestTeam.sources.length} ${bestTeam.sources.length > 1 ? 'páginas' : 'página'}` : '—'}
-                      </span>
                     </div>
 
                     {bestTeam ? (
                       <div className="space-y-3">
                         <div>
-                          <p className="text-xs text-sky-400">El más recomendado con tu roster: {bestTeam.sources.map((s) => s.site).join(', ')}</p>
+                          <p className="text-xs text-sky-400">El más recomendado con lo que tienes: {bestTeam.sources.map((s) => s.site).join(', ')}</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {bestTeam.members.map((mId) => (
@@ -657,27 +518,27 @@ export default function App() {
                               className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700"
                             >
                               <CharacterAvatar character={charMap[mId]} size="xs" rounded="rounded-lg" />
-                              <span className="text-xs text-white font-medium">{charMap[mId]?.name}</span>
+                              <span className="text-xs text-white font-medium"><WikiLink kind="character" id={mId} /></span>
                             </div>
                           ))}
                         </div>
                       </div>
                     ) : (
                       <p className="text-sm text-slate-400">
-                        Marca más personajes en Mi Roster para desbloquear recomendaciones de equipos completos.
+                        Marca más personajes en Personajes para desbloquear recomendaciones de equipos completos.
                       </p>
                     )}
                   </div>
 
                   <button
-                    onClick={() => setActiveTab('teams')}
+                    onClick={() => { setTeamCharId(''); goTo('teams'); }}
                     className="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 py-2.5 rounded-xl transition-colors"
                   >
-                    Ver todos los equipos
+                    Ver equipos recomendados
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
+              {Object.keys(builds).length > 0 && <Alerts alerts={alerts} onReview={reviewAlert} />}
             </div>
           )}
 
@@ -686,14 +547,8 @@ export default function App() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">Mi Roster</h2>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Marca los personajes que tienes para actualizar automáticamente tus equipos recomendados.
-                  </p>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Más rápido: abre la Galería de personajes en el juego y pulsa <b className="text-amber-300">{captureHotkey}</b>, o pega aquí la captura con Ctrl+V. Baja la lista y repite hasta que salgan todos.
-                  </p>
-                  <p className="text-xs text-slate-400 mt-2"><ArtifactMark known /> Artefactos añadidos. <ArtifactMark /> Lo tienes, pero sus artefactos no se han leído. <button onClick={() => setActiveTab('gear')} className="text-sky-400 hover:underline">Añadirlos</button></p>
+                  <h2 className="text-2xl font-bold text-white">Mis personajes</h2>
+                  <p className="text-sm text-slate-400 mt-1">Pulsa un personaje para ver su build. Con el círculo marcas los que tienes.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer focus-within:ring-2 focus-within:ring-white">
@@ -705,7 +560,7 @@ export default function App() {
                     }} />
                   </label>
                   <div className="relative">
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -718,7 +573,13 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <details className="text-sm text-slate-300">
+                <summary className="cursor-pointer font-bold text-sky-400">Cómo marcarlos todos de golpe</summary>
+                <p className="pt-2 max-w-[75ch]">Abre la Galería de personajes en el juego y pulsa <b className="text-amber-300">{captureHotkey}</b>, o pega aquí la captura con Ctrl+V. Baja la lista y repite hasta que salgan todos.</p>
+              </details>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Tabs label="Qué personajes ver" value={mineOnly} onChange={setMineOnly} items={[[true, `Los que tengo (${ownedIds.length})`], [false, `Todos (${CHARACTERS.length})`]]} />
                 {['Todos', ...Object.keys(ELEMENTS)].map((el) => (
                   <button
                     key={el}
@@ -729,40 +590,29 @@ export default function App() {
                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    {el}
+                    {el === 'Todos' ? 'Cualquier elemento' : el}
                   </button>
                 ))}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                {!filteredRoster.length && <p className="col-span-full text-sm text-slate-400">Ninguno coincide. {mineOnly && <button onClick={() => setMineOnly(false)} className="font-bold text-sky-400 hover:underline">Buscar entre todos</button>}</p>}
                 {filteredRoster.map((ch) => {
                   const isOwned = ownedIds.includes(ch.id);
                   return (
-                    <button
-                      key={ch.id}
-                      onClick={() => toggleCharacter(ch.id)}
-                      aria-pressed={isOwned}
-                      className={`p-3.5 rounded-2xl border text-left space-y-3 transition-all ${
-                        isOwned
-                          ? 'bg-slate-900/90 border-emerald-500/40 shadow-lg shadow-emerald-500/5'
-                          : 'bg-slate-950/60 border-slate-800 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
+                    <div key={ch.id} className={`relative rounded-2xl border transition-all ${isOwned ? 'bg-slate-900/90 border-emerald-500/40 shadow-lg shadow-emerald-500/5 hover:bg-slate-800' : 'bg-slate-950/60 border-slate-800 opacity-70 hover:opacity-100'}`}>
+                      <button onClick={() => openChar(ch.id)} aria-label={`Abrir ${ch.name}`} className="w-full h-full p-3.5 rounded-2xl text-left space-y-3">
                         <CharacterAvatar character={ch} size="md" rounded="rounded-2xl" />
-                        {isOwned ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-600 shrink-0" />
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <ElementBadge element={ch.element} size="xs" />
-                        <p className="font-bold text-sm text-white truncate pt-0.5">{ch.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{ch.weapon}</p>
-                        {isOwned && <p className="text-[11px] text-slate-300"><ArtifactMark known={!!builds[ch.id]?.artifacts.length} /> {gearText(builds[ch.id]) ?? (builds[ch.id]?.artifacts.length ? `${builds[ch.id].artifacts.length} de 5 artefactos` : 'Artefactos sin leer')}</p>}
-                      </div>
-                    </button>
+                        <div className="space-y-1">
+                          <ElementBadge element={ch.element} size="xs" />
+                          <p className="font-bold text-sm text-white truncate pt-0.5">{ch.name}</p>
+                          {isOwned && <p className="text-xs text-slate-300"><ArtifactMark known={!!builds[ch.id]?.artifacts.length} /> {gearText(builds[ch.id]) ?? (builds[ch.id]?.artifacts.length ? `${builds[ch.id].artifacts.length} de 5 artefactos` : 'Artefactos sin leer')}</p>}
+                        </div>
+                      </button>
+                      <button onClick={() => toggleCharacter(ch.id)} aria-pressed={isOwned} aria-label={`Tengo a ${ch.name}`} title={isOwned ? 'Lo tienes. Pulsa para quitarlo' : 'Pulsa si lo tienes'} className="absolute top-1.5 right-1.5 p-2.5 rounded-xl hover:bg-slate-700">
+                        {isOwned ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-slate-400" />}
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -774,12 +624,12 @@ export default function App() {
             <div className="space-y-6">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div className="max-w-2xl">
-                  <h2 className="text-2xl font-bold text-white">Equipos Recomendados</h2>
+                  <h2 className="text-2xl font-bold text-white">Equipos recomendados</h2>
                   <p className="text-sm text-slate-400 mt-1">
-                    Equipos recopilados de Prydwen, KQM, Genshin-Builds, Genshin.gg y Gwisted. Debajo de cada uno verás qué páginas lo recomiendan y, si alguna lo publica, su DPS aproximado. Si añades tus artefactos, también te dirá si es probable que hagas más o menos daño de lo habitual.
+                    Sacados de cinco páginas de guías. Pulsa uno para ver qué lleva cada personaje y en qué orden se juega.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className="flex gap-3 shrink-0">
                 <label className="text-xs text-slate-400 space-y-1">
                   <span className="block">Ordenar por</span>
                   <select value={teamSort} onChange={(e) => setTeamSort(e.target.value)} className="w-44 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
@@ -793,7 +643,7 @@ export default function App() {
                   <span className="block">Equipos que usen a</span>
                   <select value={teamCharId} onChange={(e) => { setTeamCharId(e.target.value); setTeamView('all'); setTeamLimit(20); }} className="w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white">
                     <option value="">Cualquiera (variados)</option>
-                    {ownedIds.map((id) => charMap[id]).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {[...new Set([...ownedIds, ...(teamCharId ? [teamCharId] : [])])].map((id) => charMap[id]).sort((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </label>
                 </div>
@@ -808,7 +658,7 @@ export default function App() {
               {teamGroups.filter(([view]) => teamView === 'all' || teamView === view).map(([view, title, list, color]) => (
                 <div key={title} className="space-y-3">
                   <h3 className={`text-xs font-bold uppercase tracking-wider ${color}`}>{title} ({analyzedTeams.totals[view].toLocaleString('es')})</h3>
-                  {!list.length && <p className="text-sm text-slate-400">No hay equipos en este grupo. Marca más personajes en Mi Roster.</p>}
+                  {!list.length && <p className="text-sm text-slate-400">No hay equipos en este grupo. Marca más en Personajes.</p>}
                   {list.slice(0, teamView === 'all' ? 5 : undefined).map((team) => (
                     <TeamCard key={team.id} team={team} builds={builds} guides={guides} teams={myTeams} setTeams={setMyTeams} onAddGear={openGear} open={expandedTeamId === team.id} onToggle={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)} />
                   ))}
@@ -819,23 +669,26 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'myteams' && <MyTeams ownedIds={ownedIds} builds={builds} guides={guides} teams={myTeams} setTeams={setMyTeams} onAddGear={openGear} />}
-          {activeTab === 'alerts' && <Alerts alerts={alerts} onReview={reviewAlert} />}
+          {activeTab === 'myteams' && <MyTeams ownedIds={ownedIds} builds={builds} guides={guides} teams={myTeams} setTeams={setMyTeams} onAddGear={openGear} ui={teamUi} setUi={setTeamUi} onRecommended={() => { setTeamCharId(''); goTo('teams'); }} />}
           {activeTab === 'wishes' && <Wishes uid={account?.uid} wishes={wishes} setWishes={setWishes} onImport={importWishes} importing={importing} progress={wishProgress} />}
-          {activeTab === 'banners' && <Banners ownedIds={ownedIds} builds={builds} wishes={pity} load={window.teyvat.fetchBanners} onOpenCharacter={(id) => { setSelectedGuideCharId(id); setActiveTab('guides'); }} />}
+          {activeTab === 'banners' && <Banners ownedIds={ownedIds} builds={builds} wishes={pity} load={window.teyvat.fetchBanners} onOpenCharacter={openChar} />}
+          {activeTab === 'wiki' && <Wiki />}
 
-          {/* === MIS ARTEFACTOS === */}
-          {activeTab === 'gear' && (
-            <Gear ownedIds={ownedIds} builds={builds} setBuilds={setBuilds} charId={gearId} setCharId={(id) => { setGearCharId(id); setWarnings([]); }} hotkey={captureHotkey} scanning={isScanning} warnings={warnings}
-              onFiles={async (files) => { for (const f of files) await latest.current.scanBlob(f); }}
-              onEdit={(a) => { setEvalCharId(gearId); setEvalArtifact(fourSubs(a)); setWarnings([]); setPreviewImage(null); setActiveTab('evaluator'); }} />
+          {activeTab === 'char' && (
+            <CharacterPage key={charId} id={charId} builds={builds} setBuilds={setBuilds} ownedIds={ownedIds} myTeams={myTeams} setMyTeams={setMyTeams} checklists={checklists} setChecklists={setChecklists}
+              onBack={goBack} backLabel={back.tab === 'roster' ? 'Todos los personajes' : `Volver a ${navItems.find((n) => n.tabs.includes(back.tab)).label}`} onToggle={toggleCharacter} onOpen={openGear} tab={charTab} setTab={setCharTab} alerts={alerts.filter((a) => a.charId === charId)} onReview={reviewAlert}
+              onEvaluate={() => { setEvalCharId(charId); goTo('evaluator', 0, { tab: 'char', y: window.scrollY }); }} onAllTeams={() => { setTeamCharId(charId); setTeamView('all'); setTeamLimit(20); goTo('teams'); }} onMyTeams={() => goTo('myteams')}
+              gear={{ hotkey: captureHotkey, scanning: isScanning, warnings,
+                onFiles: async (files) => { for (const f of files) await latest.current.scanBlob(f); },
+                onEdit: (a) => { setEvalCharId(charId); setEvalArtifact(fourSubs(a)); setWarnings([]); setPreviewImage(null); goTo('evaluator', 0, { tab: 'char', y: window.scrollY }); } }} />
           )}
 
           {/* === PESTAÑA 4: EVALUADOR & ESCÁNER === */}
           {activeTab === 'evaluator' && (
             <div className="space-y-6">
+              {evalBack && <button onClick={() => goTo(evalBack.tab, evalBack.y)} className="inline-flex items-center gap-2 text-sm font-bold text-sky-400 hover:underline"><ArrowLeft className="w-4 h-4" /> Volver a {evalBack.tab === 'char' ? charMap[charId].name : 'Inicio'}</button>}
               <div>
-                <h2 className="text-2xl font-bold text-white">Evaluador & Escáner de Artefactos</h2>
+                <h2 className="text-2xl font-bold text-white">Evaluar un artefacto</h2>
                 <p className="text-sm text-slate-400 mt-1">
                   Sube una captura, pégala con <strong>Ctrl+V</strong> o pulsa tu tecla dentro del juego{' '}
                   <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-xs">{captureHotkey}</kbd>.
@@ -942,7 +795,7 @@ export default function App() {
                     <div className="flex items-center gap-3 pb-3 border-b border-slate-800">
                       <CharacterAvatar character={evalChar} size="md" rounded="rounded-2xl" />
                       <div className="flex-1">
-                        <label className="text-[11px] text-slate-400 block mb-1">Evaluando para</label>
+                        <label className="text-xs text-slate-400 block mb-1">Evaluando para</label>
                         <select
                           value={evalCharId}
                           onChange={(e) => setEvalCharId(e.target.value)}
@@ -957,7 +810,7 @@ export default function App() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Tipo de pieza</label>
+                        <label className="text-xs text-slate-400 block mb-1">Tipo de pieza</label>
                         <select
                           value={evalArtifact.piece}
                           onChange={(e) => {
@@ -972,7 +825,7 @@ export default function App() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400 block mb-1">Stat Principal</label>
+                        <label className="text-xs text-slate-400 block mb-1">Stat Principal</label>
                         <select
                           value={evalArtifact.mainStat}
                           onChange={(e) => setEvalArtifact({ ...evalArtifact, mainStat: e.target.value })}
@@ -984,7 +837,7 @@ export default function App() {
                         </select>
                       </div>
                       <div className="sm:col-span-2">
-                        <label htmlFor="set" className="text-[11px] text-slate-400 block mb-1">Set</label>
+                        <label htmlFor="set" className="text-xs text-slate-400 block mb-1">Set</label>
                         <select
                           id="set"
                           value={evalArtifact.set ?? ''}
@@ -998,7 +851,7 @@ export default function App() {
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-[11px] text-slate-400">Substats</p>
+                      <p className="text-xs text-slate-400">Substats</p>
                       {evalArtifact.substats.map((s, i) => (
                         <div key={i} className="flex gap-2">
                           <select
@@ -1026,7 +879,7 @@ export default function App() {
                     <button
                       onClick={() => {
                         showToast(savePiece(evalCharId, { ...evalArtifact, substats: evalArtifact.substats.filter((s) => s.name && Number(s.value) > 0).map((s) => ({ name: s.name, value: Number(s.value) })) }));
-                        setGearCharId(evalCharId); setWarnings([]); setPreviewImage(null); setActiveTab('gear');
+                        setPreviewImage(null); openChar(evalCharId, 'editar');
                       }}
                       className="w-full px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold"
                     >
@@ -1053,11 +906,11 @@ export default function App() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                        <p className="text-[11px] text-slate-400">Valor Crítico (CV)</p>
+                        <p className="text-xs text-slate-400">Valor Crítico (CV)</p>
                         <p className="text-xl font-black text-amber-300 mt-0.5">{evaluation.cv}</p>
                       </div>
                       <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                        <p className="text-[11px] text-slate-400">Stat Principal</p>
+                        <p className="text-xs text-slate-400">Stat Principal</p>
                         <p className={`text-sm font-bold mt-1 ${evaluation.mainOk ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {evaluation.mainOk ? 'Correcta' : 'Cambiar'}
                         </p>
@@ -1070,8 +923,8 @@ export default function App() {
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Mejor para (de tu roster)</p>
-                      {!owners.length && <p className="text-xs text-slate-400">Marca personajes con guía en Mi Roster.</p>}
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Mejor para (de los que tienes)</p>
+                      {!owners.length && <p className="text-xs text-slate-400">Marca los que tienes en Personajes.</p>}
                       {owners.map((o) => (
                         <button
                           key={o.id}
@@ -1096,150 +949,6 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* === PESTAÑA 5: GUÍA DE BUILDS === */}
-          {activeTab === 'guides' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-4 space-y-2 max-h-[720px] overflow-y-auto pr-1">
-                <input
-                  type="text"
-                  value={guideSearch}
-                  onChange={(e) => setGuideSearch(e.target.value)}
-                  placeholder="Buscar guía..."
-                  aria-label="Buscar guía"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
-                />
-                {GUIDED.filter((ch) => plain(ch.name).includes(plain(guideSearch))).map((ch) => (
-                  <button
-                    key={ch.id}
-                    onClick={() => setSelectedGuideCharId(ch.id)}
-                    className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ${
-                      ch.id === selectedGuideCharId
-                        ? 'bg-amber-400/15 border-amber-400/60 text-white'
-                        : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-800'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <CharacterAvatar character={ch} size="sm" rounded="rounded-xl" />
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm truncate">{ch.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{ch.guide.role}</p>
-                      </div>
-                    </div>
-                    <ElementBadge element={ch.element} size="xs" />
-                  </button>
-                ))}
-              </div>
-
-              <div className="lg:col-span-8 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                  <div className="flex items-center gap-4">
-                    <CharacterAvatar character={selectedGuideChar} size="lg" rounded="rounded-2xl" />
-                    <div>
-                      <ElementBadge element={selectedGuideChar.element} />
-                      <h3 className="text-2xl font-bold text-white mt-2">{selectedGuideChar.name}</h3>
-                      <p className="text-sm text-slate-400">{guide.role} • Escala con {guide.scaling}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setEvalCharId(selectedGuideChar.id);
-                      setActiveTab('evaluator');
-                    }}
-                    className="inline-flex items-center gap-2 bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl self-start"
-                  >
-                    <Scan className="w-4 h-4" />
-                    Evaluar pieza
-                  </button>
-                </div>
-
-                <div className="bg-sky-500/10 border border-sky-500/30 rounded-xl p-4 text-xs text-slate-300 space-y-1">
-                  <p className="text-sm font-bold text-white">¿Hasta qué nivel? Al {detail.level.goal}</p>
-                  <p>{detail.level.why}</p>
-                  {detail.level.estimated && <p className="text-slate-400">Es una estimación nuestra: las guías no hablan del nivel de este personaje.</p>}
-                </div>
-
-                <div className="space-y-2" key={selectedGuideCharId}>
-                  <h4 className="text-xs font-bold uppercase text-amber-300">{detail.builds.length > 1 ? `${detail.builds.length} builds según el equipo` : 'Build recomendada'}</h4>
-                  {detail.builds.map((b, i) => (
-                    <details key={b.name} open={!i} className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-                      <summary className="cursor-pointer text-sm font-bold text-white">{b.name} <span className="text-xs font-normal text-slate-400">• {b.sets[0].name}</span></summary>
-                      <div className="pt-3"><BuildDetails charId={selectedGuideCharId} build={b} /></div>
-                    </details>
-                  ))}
-                </div>
-
-                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                  <h4 className="text-xs font-bold uppercase text-slate-400">Consejos</h4>
-                  <ul className="list-disc pl-4 space-y-1 text-xs text-slate-300">{detail.tips.map((t) => <li key={t}>{t}</li>)}</ul>
-                </div>
-
-                {ownedIds.includes(selectedGuideCharId) && (
-                  <button onClick={() => { setTeamCharId(selectedGuideCharId); setActiveTab('teams'); }} className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline">
-                    <Sparkles className="w-3.5 h-3.5" /> Ver equipos con {selectedGuideChar.name}
-                  </button>
-                )}
-
-                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                  <h4 className="text-xs font-bold uppercase text-slate-400">{guideBuild ? 'Tus stats frente a la referencia' : 'Stats de referencia'}</h4>
-                  <p className="text-[11px] text-slate-400">Orientativas, según la guía del personaje.</p>
-                  <div className="flex flex-wrap gap-x-6 gap-y-2">
-                    {Object.entries(guide.ideal).map(([k, goal]) => {
-                      const mine = guideBuild?.stats[k];
-                      return (
-                        <p key={k} className="text-sm text-white">
-                          <span className="text-slate-400">{IDEAL_LABELS[k][0]}: </span>
-                          {mine != null && <b className={mine >= goal * 0.95 ? 'text-emerald-300' : 'text-amber-300'}>{mine.toLocaleString('es')}{IDEAL_LABELS[k][1]} / </b>}
-                          {goal.toLocaleString('es')}{IDEAL_LABELS[k][1]}
-                        </p>
-                      );
-                    })}
-                  </div>
-                  {guideBuild && (
-                    <p className="text-xs text-slate-400">
-                      Llevas: {gearText(guideBuild) ?? guideBuild.weapon?.name ?? 'sin arma'} • {Object.entries(setCounts(guideBuild)).filter(([, n]) => n > 1).map(([s, n]) => `${n} piezas ${s}`).join(' + ') || 'piezas sueltas'}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 className="text-xs font-bold uppercase text-slate-400">Prioridad de Talentos</h4>
-                    <p className="text-sm font-semibold text-emerald-300">{guide.talents}</p>
-                    <p className="text-xs text-slate-400">Substats: {guide.subs.join(' > ')}</p>
-                  </div>
-                  <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 className="text-xs font-bold uppercase text-slate-400">Checklist de Progresión</h4>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        { key: 'level', label: `Nivel ${detail.level.goal}` },
-                        { key: 'weapon', label: 'Arma 90' },
-                        { key: 'talents', label: '2 talentos a 9+' },
-                        { key: 'set', label: 'Set completo' }
-                      ].map((item) => (
-                        <button
-                          key={item.key}
-                          onClick={() => toggleChecklist(item.key)}
-                          aria-pressed={!!currentChecklist[item.key]}
-                          className={`flex items-center gap-2 text-xs px-2.5 py-2 rounded-lg border ${
-                            currentChecklist[item.key]
-                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                              : 'bg-slate-900 border-slate-700 text-slate-400'
-                          }`}
-                        >
-                          {currentChecklist[item.key] ? <Check className="w-3.5 h-3.5" /> : <Circle className="w-3.5 h-3.5" />}
-                          {item.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Fuentes: {[...new Set([...detail.sources, ...guide.sources])].map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline mr-2">{new URL(u).hostname.replace('www.', '')}</a>)}
-                </p>
               </div>
             </div>
           )}
@@ -1299,7 +1008,7 @@ export default function App() {
                 <div>
                   <h4 className="text-sm font-bold text-emerald-300">No toca el juego</h4>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    TF Genshin Checker no modifica nada de Genshin Impact. Lee la imagen que tú capturas, los datos públicos de tu perfil y los avisos oficiales del juego. Solo si pulsas Importar en Mis Deseos abre, sin cambiarlo, el archivo donde el juego guarda el enlace de tu historial, y se lo pide a HoYoverse; la clave de ese enlace no se guarda ni se envía a nadie más. Las capturas se procesan en tu PC; tu UID se consulta en Enka.Network.
+                    TF Genshin Checker no modifica nada de Genshin Impact. Lee la imagen que tú capturas, los datos públicos de tu perfil y los avisos oficiales del juego. Solo si pulsas Importar en Deseos abre, sin cambiarlo, el archivo donde el juego guarda el enlace de tu historial, y se lo pide a HoYoverse; la clave de ese enlace no se guarda ni se envía a nadie más. Las capturas se procesan en tu PC; tu UID se consulta en Enka.Network. Las fichas e imágenes de la Wiki se descargan de gi.yatta.moe al abrirlas, sin enviar ningún dato tuyo, y se guardan en tu PC.
                   </p>
                 </div>
               </div>
@@ -1307,6 +1016,8 @@ export default function App() {
           )}
         </main>
       </div>
+      <WikiDialog stack={wikiStack} setStack={setWikiStack} builds={builds} ownedIds={ownedIds} onOpenCharacter={openChar} />
     </div>
+    </WikiContext.Provider>
   );
 }
