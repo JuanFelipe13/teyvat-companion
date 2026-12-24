@@ -10,6 +10,7 @@ Antes se llamaba Teyvat Companion: al actualizar se conservan los datos.
 - **Personajes:** los que tienes. Al pulsar uno se ve lo que lleva, sus estadísticas, qué le conviene y sus equipos. También se puede evaluar un artefacto suelto.
 - **Equipos:** los tuyos y, en otra pestaña, los recomendados.
 - **Deseos:** los banners actuales y tu historial.
+- **Tier list** (dentro de Personajes): los mejores por papel, según la media de Prydwen y Genshin-Builds; el uso en el Abismo (Genshin.gg) sale solo como dato. Se renueva con `npm run tierlist`.
 - **Wiki:** qué hace cada personaje, arma y set, y con qué se mejora. Pulsando un nombre subrayado con puntos en cualquier parte se abre su ficha encima.
 
 Las fichas de la wiki se descargan de [gi.yatta.moe](https://gi.yatta.moe/es) al abrirlas y se guardan en el ordenador, así que solo la primera vez hace falta internet. Se renuevan solas cada 30 días.

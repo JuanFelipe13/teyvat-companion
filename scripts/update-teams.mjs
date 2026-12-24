@@ -1,6 +1,7 @@
 // Reúne en src/teams.json los equipos que recomiendan varias páginas; si coinciden, el equipo sale una vez con todas sus fuentes.
 // Uso: node scripts/update-teams.mjs [carpeta de caché]   (tarda unos 25 min: Prydwen pide 10 s entre páginas)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { ALIAS, text, who } from './names.mjs';
 const J = (f) => JSON.parse(readFileSync(f, 'utf8')), game = J('src/gamedata.json'), research = J('src/guides.json');
 const key = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ''), chars = Object.fromEntries(game.characters.map((c) => [c.id, c])), ids = Object.keys(chars);
 const weapons = Object.fromEntries(game.weapons.map((w) => [key(w.en), w.name])), sets = Object.fromEntries(game.sets.map((s) => [key(s.en), s.es]));
@@ -19,18 +20,6 @@ async function page(site, slug, url) {
   } catch (e) { if (i === 2) throw e; await wait(3000); }
 }
 async function each(list, size, fn) { for (let i = 0; i < list.length; i += size) await Promise.all(list.slice(i, i + size).map(fn)); }
-
-// ---------- Nombres ----------
-const ALIAS = { tsaritsa: 'anastasya', nastya: 'anastasya', childe: 'tartaglia', scaramouche: 'wanderer', ayaka: 'kamisatoayaka', ayato: 'kamisatoayato', kokomi: 'sangonomiyakokomi', heizou: 'shikanoinheizou', shinobu: 'kuki', kukishinobu: 'kuki', itto: 'aratakiitto', sara: 'kujousara', yae: 'yaemiko', yaemiko: 'yaemiko', mizuki: 'yumemizukimizuki', raidenshogun: 'raiden', shogun: 'raiden', kaedeharakazuha: 'kazuha', alhaitham: 'alhaitham', nitsa: 'vodyanitsa', trav: 'traveler', sand: 'sandrone', faru: 'faruzan' };
-const EL = ['pyro', 'hydro', 'electro', 'dendro', 'anemo', 'cryo', 'geo'];
-function who(raw) {
-  const c = raw.match(/\bC([1-6])\b/i)?.[1], k = key(raw.replace(/\bC[0-6]\b|\(.*?\)/gi, ''));
-  const el = EL.find((e) => k.includes(e));
-  if (/traveler|aether|lumine/.test(k) || (el && k.endsWith('mc')) || (k.endsWith('cmc') || k.endsWith('pmc') || k.endsWith('dmc'))) return { id: 'traveler', c: null, el: el ?? { cmc: 'cryo', pmc: 'pyro', dmc: 'dendro' }[k] };
-  const id = ALIAS[k] ?? (chars[k] ? k : null);
-  return id && { id, c: c ? +c : null };
-}
-const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&#8217;|&#x27;|&#39;/g, "'").replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#8212;/g, '—').replace(/&#8211;/g, '–').replace(/\s+/g, ' ').trim();
 
 // "Odette EE > Faru QE" -> pasos; null si aparece algo que no se entiende
 function rotation(line, members) {

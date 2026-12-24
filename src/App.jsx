@@ -23,6 +23,7 @@ import Banners from './Banners.jsx';
 import CharacterPage from './CharacterPage.jsx';
 import ElementBadge, { ELEMENTS } from './ElementBadge.jsx';
 import Tabs from './Tabs.jsx';
+import TierList from './TierList.jsx';
 import Wiki, { WikiContext, WikiDialog, WikiLink } from './Wiki.jsx';
 
 const GUIDED = CHARACTERS.filter((c) => c.guide);
@@ -59,6 +60,7 @@ export default function App() {
   const builds = allBuilds[account?.uid ?? ''] ?? {};
   const setBuilds = (change) => { const uid = latest.current.account?.uid ?? ''; setAllBuilds((all) => ({ ...all, [uid]: change(all[uid] ?? {}) })); };
   const [charId, setCharId] = useState('raiden'); // personaje abierto en su página
+  const [tierUi, setTierUi] = useState({ role: 'main', mine: false, open: null });
   const [charTab, setCharTab] = useState('build'); // pestaña abierta de esa página
   const [evalBack, setEvalBack] = useState(null); // si se llegó a Evaluar desde otra pantalla
   const [back, setBack] = useState({ tab: 'roster', y: 0 }); // de dónde se vino, para volver al mismo sitio
@@ -320,7 +322,7 @@ export default function App() {
   // Cada botón del menú agrupa una o dos vistas
   const navItems = [
     { label: 'Inicio', icon: LayoutDashboard, badge: alertCount || undefined, tabs: ['home'] },
-    { label: 'Personajes', icon: Users, badge: ownedIds.length, tabs: ['roster', 'evaluator', 'char'], views: { roster: 'Mis personajes', evaluator: 'Evaluar un artefacto' } },
+    { label: 'Personajes', icon: Users, badge: ownedIds.length, tabs: ['roster', 'tierlist', 'evaluator', 'char'], views: { roster: 'Mis personajes', tierlist: 'Tier list', evaluator: 'Evaluar un artefacto' } },
     { label: 'Equipos', icon: Swords, badge: myTeams.length || undefined, tabs: ['myteams', 'teams'], views: { myteams: 'Mis Teams', teams: 'Recomendados' } },
     { label: 'Deseos', icon: Star, tabs: ['banners', 'wishes'], views: { banners: 'Banners', wishes: 'Mis Deseos' } },
     { label: 'Wiki', icon: BookOpen, tabs: ['wiki'] },
@@ -673,10 +675,11 @@ export default function App() {
           {activeTab === 'wishes' && <Wishes uid={account?.uid} wishes={wishes} setWishes={setWishes} onImport={importWishes} importing={importing} progress={wishProgress} />}
           {activeTab === 'banners' && <Banners ownedIds={ownedIds} builds={builds} wishes={pity} load={window.teyvat.fetchBanners} onOpenCharacter={openChar} />}
           {activeTab === 'wiki' && <Wiki />}
+          {activeTab === 'tierlist' && <TierList ownedIds={ownedIds} builds={builds} ui={tierUi} setUi={setTierUi} onOpen={openChar} />}
 
           {activeTab === 'char' && (
             <CharacterPage key={charId} id={charId} builds={builds} setBuilds={setBuilds} ownedIds={ownedIds} myTeams={myTeams} setMyTeams={setMyTeams} checklists={checklists} setChecklists={setChecklists}
-              onBack={goBack} backLabel={back.tab === 'roster' ? 'Todos los personajes' : `Volver a ${navItems.find((n) => n.tabs.includes(back.tab)).label}`} onToggle={toggleCharacter} onOpen={openGear} tab={charTab} setTab={setCharTab} alerts={alerts.filter((a) => a.charId === charId)} onReview={reviewAlert}
+              onBack={goBack} backLabel={back.tab === 'roster' ? 'Todos los personajes' : back.tab === 'tierlist' ? 'Volver a la tier list' : `Volver a ${navItems.find((n) => n.tabs.includes(back.tab)).label}`} onToggle={toggleCharacter} onOpen={openGear} tab={charTab} setTab={setCharTab} alerts={alerts.filter((a) => a.charId === charId)} onReview={reviewAlert}
               onEvaluate={() => { setEvalCharId(charId); goTo('evaluator', 0, { tab: 'char', y: window.scrollY }); }} onAllTeams={() => { setTeamCharId(charId); setTeamView('all'); setTeamLimit(20); goTo('teams'); }} onMyTeams={() => goTo('myteams')}
               gear={{ hotkey: captureHotkey, scanning: isScanning, warnings,
                 onFiles: async (files) => { for (const f of files) await latest.current.scanBlob(f); },

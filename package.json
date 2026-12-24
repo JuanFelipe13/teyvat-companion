@@ -1,7 +1,7 @@
 {
   "name": "teyvat-companion",
   "productName": "TF Genshin Checker",
-  "version": "2.2.0-beta.2",
+  "version": "2.2.0-beta.3",
   "description": "Equipos, artefactos y deseos de Genshin Impact",
   "author": "TF Genshin Checker",
   "private": true,
@@ -10,7 +10,8 @@
   "scripts": {
     "datos": "node scripts/update-data.mjs",
     "equipos": "node scripts/update-teams.mjs",
-    "test": "node test/check.mjs && node test/scanner.mjs && node test/wishes.mjs && node test/banners.mjs && node test/myteams.mjs && node test/alerts.mjs && node test/totals.mjs && node test/wiki.mjs",
+    "tierlist": "node scripts/update-tierlist.mjs",
+    "test": "node test/check.mjs && node test/scanner.mjs && node test/wishes.mjs && node test/banners.mjs && node test/myteams.mjs && node test/alerts.mjs && node test/totals.mjs && node test/wiki.mjs && node test/tierlist.mjs",
     "build": "vite build",
     "start": "vite build && electron .",
     "instalador": "vite build && electron-builder --win nsis --publish never",
